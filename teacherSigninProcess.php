@@ -2,8 +2,9 @@
 session_start();
 require "connection.php";
 
-$username = $_POST["username"];
-$password = $_POST["password"];
+Database::setUpConnection();
+$username = Database::$connection->real_escape_string($_POST["username"]);
+$password = Database::$connection->real_escape_string($_POST["password"]);
 $rememberme = $_POST["rememberme"];
 
 if (empty($username)) {
