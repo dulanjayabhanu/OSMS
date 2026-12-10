@@ -4,9 +4,13 @@ require "connection.php";
 
 if (isset($_SESSION["student"])) {
     $subject = $_POST["subject"];
-    $assignmentResultset = Database::search("SELECT * FROM `classroom` INNER JOIN `teacher_has_subject` ON
+    $assignmentResultset = Database::search(
+        "SELECT * FROM `classroom` INNER JOIN `teacher_has_subject` ON
     classroom.teacher_email=teacher_has_subject.teacher_email INNER JOIN `assignment` ON
-    teacher_has_subject.id=assignment.teacher_has_subject_id WHERE `student_email`='" . $_SESSION["student"]["email"] . "' AND `assignment`.`type`='1'");
+    teacher_has_subject.id=assignment.teacher_has_subject_id WHERE `student_email`=? AND `assignment`.`type`='1'",
+        "s",
+        [$_SESSION["student"]["email"]]
+    );
     $assignmentRownumber = $assignmentResultset->num_rows;
 
     if ($assignmentRownumber == 0) {
@@ -39,7 +43,11 @@ if (isset($_SESSION["student"])) {
                                 <div class="col-12">
                                     <div class="row g-2 pt-2 pe-2 pb-2">
                                         <?php
-                                        $answerResultset = Database::search("SELECT * FROM `answer_sheet` WHERE `assignment_id`='" . $assignmentData["id"] . "' AND `status`='3'");
+                                        $answerResultset = Database::search(
+                                            "SELECT * FROM `answer_sheet` WHERE `assignment_id`=? AND `status`='3'",
+                                            "s",
+                                            [$assignmentData["id"]]
+                                        );
                                         $answerRownumber = $answerResultset->num_rows;
 
                                         if ($answerRownumber == 1) {

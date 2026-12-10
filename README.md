@@ -79,9 +79,29 @@ Welcome to OSMS! This is an all-inclusive student management system designed to 
 2. Navigate to the project directory:
    ```bash
    cd OSMS
-3. Configure your database settings in the config.php file.
+3. Configure your database settings in the connection.php file.
 4. Import the osms.sql file into your MySQL database.
 5. Start your local server (e.g., using XAMPP or WAMP).
+
+### Run with Docker (alternative to XAMPP/WAMP)
+No local PHP or MySQL installation is needed, only [Docker](https://www.docker.com/).
+
+1. From the project root, start all services:
+   ```bash
+   docker compose up -d --build
+   ```
+2. Open the app at `http://localhost:8080`.
+3. Optional: manage the database with Adminer at `http://localhost:8888`
+   (server: `db`, username: `root`, password: `root`, database: `osms`).
+
+The database is created automatically from `osms.sql` on the first start.
+To reset it and re-import the SQL file, run:
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+> **Note:** The credentials in `docker-compose.yml` (`root`/`root`) are for local development only. Do not use them in production.
 
 ### Usage
 1. Open your web browser and navigate to `http://localhost/OSMS`.

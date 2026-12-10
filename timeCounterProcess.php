@@ -4,7 +4,11 @@ require "connection.php";
 
 if (isset($_SESSION["student"])) {
     $email = $_SESSION["student"]["email"];
-    $studentResultset = Database::search("SELECT * FROM `student` WHERE `email`='" . $email . "'");
+    $studentResultset = Database::search(
+        "SELECT * FROM `student` WHERE `email`=?",
+        "s",
+        [$email]
+    );
     $studentData = $studentResultset->fetch_assoc();
 
     $date = new DateTime($studentData["joined_date"]);
@@ -20,8 +24,16 @@ if (isset($_SESSION["student"])) {
     $difference = $expireDate->diff($currentDate);
 
     if ($difference->format("%d") == 0 & $difference->format("%H") == 0 & $difference->format("%i") == 0 & $difference->format("%s") == 0) {
-        Database::insertUpdateDelete("UPDATE `student` SET `payment_status`='4' WHERE `email`='" . $studentData["email"] . "'");
-        $studentResultset1 = Database::search("SELECT * FROM `student` WHERE `email`='" . $email . "'");
+        Database::insertUpdateDelete(
+            "UPDATE `student` SET `payment_status`='4' WHERE `email`=?",
+            "s",
+            [$studentData["email"]]
+        );
+        $studentResultset1 = Database::search(
+            "SELECT * FROM `student` WHERE `email`=?",
+            "s",
+            [$email]
+        );
         $studentData1 = $studentResultset1->fetch_assoc();
         session_destroy();
         session_start();

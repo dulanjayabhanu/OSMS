@@ -4,9 +4,13 @@ require "connection.php";
 
 if (isset($_SESSION["student"])) {
     $subject = $_POST["subject"];
-    $assignmentResultset = Database::search("SELECT * FROM `classroom` INNER JOIN `teacher_has_subject` ON
+    $assignmentResultset = Database::search(
+        "SELECT * FROM `classroom` INNER JOIN `teacher_has_subject` ON
     classroom.teacher_email=teacher_has_subject.teacher_email INNER JOIN `assignment` ON
-    teacher_has_subject.id=assignment.teacher_has_subject_id WHERE `student_email`='" . $_SESSION["student"]["email"] . "' AND `assignment`.`type`='2'");
+    teacher_has_subject.id=assignment.teacher_has_subject_id WHERE `student_email`=? AND `assignment`.`type`='2'",
+        "s",
+        [$_SESSION["student"]["email"]]
+    );
     $assignmentRownumber = $assignmentResultset->num_rows;
 
     if ($assignmentRownumber == 0) {

@@ -19,13 +19,21 @@ if (empty($username)) {
 } else if (strlen($oneTimeCode) < 5 | strlen($oneTimeCode) > 5) {
     echo ("One-Time Code must be 5 characters");
 } else {
-    $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `username`='" . $username . "' AND `password`='" . $password . "' AND `user_type`='1'");
+    $teacherResultset = Database::search(
+        "SELECT * FROM `teacher` WHERE `username`=? AND `password`=? AND `user_type`='1'",
+        "s",
+        [$username, $password]
+    );
     $teacherRownumber = $teacherResultset->num_rows;
 
     if ($teacherRownumber == 1) {
         $teacherData = $teacherResultset->fetch_assoc();
 
-        $uniqueCodeRsultset = Database::search("SELECT * FROM `unique_code` WHERE `teacher_email`='" . $teacherData["email"] . "' AND `name`='" . $oneTimeCode . "'");
+        $uniqueCodeRsultset = Database::search(
+            "SELECT * FROM `unique_code` WHERE `teacher_email`=? AND `name`=?",
+            "s",
+            [$teacherData["email"], $oneTimeCode]
+        );
         $uniqueCodeRownumber = $uniqueCodeRsultset->num_rows;
 
         if ($uniqueCodeRownumber == 1) {
@@ -48,11 +56,19 @@ if (empty($username)) {
             $second = $dateDifference->format('%s');
 
             if ($year < 01 && $month < 01 && $day < 01 && $hour <= 14 && $minute <= 59 && $second <= 59) {
-                Database::insertUpdateDelete("UPDATE `unique_code` SET `name`='',`status`='2' WHERE `id`='" . $uniqueCodeData["id"] . "'");
+                Database::insertUpdateDelete(
+                    "UPDATE `unique_code` SET `name`='',`status`='2' WHERE `id`=?",
+                    "s",
+                    [$uniqueCodeData["id"]]
+                );
                 $_SESSION["teacher"] = $teacherData;
                 echo ("success");
             } else {
-                Database::insertUpdateDelete("UPDATE `unique_code` SET `name`='exp' WHERE `id`='" . $uniqueCodeData["id"] . "'");
+                Database::insertUpdateDelete(
+                    "UPDATE `unique_code` SET `name`='exp' WHERE `id`=?",
+                    "s",
+                    [$uniqueCodeData["id"]]
+                );
                 echo ("Your one-time code has expired. Please notify an Administrator.");
             }
         } else {

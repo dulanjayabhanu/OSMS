@@ -39,7 +39,11 @@ if ($studentVerifyRownumber == 0) {
             <div class="row">
                 <div class="col-2 bg-white d-flex flex-row justify-content-center align-items-center">
                     <?php
-                    $studentVerifyProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $studentVerifyData["email"] . "'");
+                    $studentVerifyProfileResultset = Database::search(
+                        "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                        "s",
+                        [$studentVerifyData["email"]]
+                    );
                     $studentVerifyProfileRownumber = $studentVerifyProfileResultset->num_rows;
                     if ($studentVerifyProfileRownumber > 0) {
                         $studentVerifyProfileData = $studentVerifyProfileResultset->fetch_assoc();

@@ -1,0 +1,48 @@
+services:
+  # Web configurations
+  # Builds a custom image based on the official PHP + Apache image, adding the
+  # mysqli extension (not included by default) so the app can connect to MySQL.
+  # dockerfile_inline lets us write the Dockerfile instructions directly here,
+  # so no separate Dockerfile is needed.
+  web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM php:8.2-apache
+        RUN docker-php-ext-install mysqli
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: osms
+    depends_on:
+      - db
+  
+  # Database configurations
+  # osms_data is a named volume that keeps MySQL data on disk so it survives
+  # container restarts/rebuilds. osms.sql is run automatically to create the
+  # tables and data, but only on first start when the data volume is empty.
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: osms
+    ports:
+      - "3306:3306"
+    volumes:
+      - osms_data:/var/lib/mysql
+      - ./osms.sql:/docker-entrypoint-initdb.d/osms.sql
+  
+  # Adminer configurations
+  adminer:
+    image: adminer:latest
+    restart: always
+    ports:
+      - "8888:8080"
+  
+volumes:
+  osms_data:

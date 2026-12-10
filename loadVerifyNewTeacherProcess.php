@@ -40,7 +40,11 @@ if ($teacherVerifyRownumber == 0) {
             <div class="row">
                 <div class="col-2 bg-white d-flex flex-row justify-content-center align-items-center">
                     <?php
-                    $teacherVerifyProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $teacherVerifyData["email"] . "'");
+                    $teacherVerifyProfileResultset = Database::search(
+                        "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                        "s",
+                        [$teacherVerifyData["email"]]
+                    );
                     $teacherVerifyProfileRownumber = $teacherVerifyProfileResultset->num_rows;
                     if ($teacherVerifyProfileRownumber > 0) {
                         $teacherVerifyProfileData = $teacherVerifyProfileResultset->fetch_assoc();

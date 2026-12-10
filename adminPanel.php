@@ -30,10 +30,18 @@ if ($_SESSION["adminUser"]) {
                                     <h2 class="text-white" style="font-family: 'barlow-bold';">OSMS</h2>
                                 </div>
                                 <?php
-                                $adminResultset = Database::search("SELECT * FROM `admin` WHERE `email`='" . $_SESSION["adminUser"]["email"] . "'");
+                                $adminResultset = Database::search(
+                                    "SELECT * FROM `admin` WHERE `email`=?",
+                                    "s",
+                                    [$_SESSION["adminUser"]["email"]]
+                                );
                                 $adminRnumber = $adminResultset->num_rows;
                                 $adminData = $adminResultset->fetch_assoc();
-                                $profileResultset = Database::search("SELECT * FROM `admin_profile_image` WHERE `admin_email`='" . $_SESSION["adminUser"]["email"] . "'");
+                                $profileResultset = Database::search(
+                                    "SELECT * FROM `admin_profile_image` WHERE `admin_email`=?",
+                                    "s",
+                                    [$_SESSION["adminUser"]["email"]]
+                                );
                                 $profileData = $profileResultset->fetch_assoc();
 
                                 $studentResultset = Database::search("SELECT * FROM `student`");

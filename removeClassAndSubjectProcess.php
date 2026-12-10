@@ -4,15 +4,31 @@ require "connection.php";
 if (isset($_GET["id"])) {
     $id = $_GET["id"];
 
-    $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `id`='" . $id . "'");
+    $teacherHasSubjectResultset = Database::search(
+        "SELECT * FROM `teacher_has_subject` WHERE `id`=?",
+        "s",
+        [$id]
+    );
     $teacherHasSubjectRownumber = $teacherHasSubjectResultset->num_rows;
-    $teacherHasSubjectEmailResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `id`='" . $id . "'");
+    $teacherHasSubjectEmailResultset = Database::search(
+        "SELECT * FROM `teacher_has_subject` WHERE `id`=?",
+        "s",
+        [$id]
+    );
     $teacherHasSubjectEmailData = $teacherHasSubjectEmailResultset->fetch_assoc();
     if ($teacherHasSubjectRownumber > 0) {
         $teacherHasSubjectData = $teacherHasSubjectResultset->fetch_assoc();
-        Database::insertUpdateDelete("DELETE FROM `teacher_has_subject` WHERE `id`='" . $id . "'");
+        Database::insertUpdateDelete(
+            "DELETE FROM `teacher_has_subject` WHERE `id`=?",
+            "s",
+            [$id]
+        );
 
-        $teacherHasSubjectResultset2 = Database::search("SELECT * FROM `teacher_has_subject` WHERE `teacher_email`='" . $teacherHasSubjectEmailData["teacher_email"] . "'");
+        $teacherHasSubjectResultset2 = Database::search(
+            "SELECT * FROM `teacher_has_subject` WHERE `teacher_email`=?",
+            "s",
+            [$teacherHasSubjectEmailData["teacher_email"]]
+        );
         $teacherHasSubjectRownumber2 = $teacherHasSubjectResultset2->num_rows;
 
         for ($x = 0; $x < $teacherHasSubjectRownumber2; $x++) {

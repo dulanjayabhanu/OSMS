@@ -19,11 +19,19 @@ if(empty($username)){
 }else if(empty($verificationCode)){
     echo("Please enter Verification Code");
 }else{
-    $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `username`='".$username."' AND `verification_code`='".$verificationCode."'");
+    $teacherResultset = Database::search(
+        "SELECT * FROM `teacher` WHERE `username`=? AND `verification_code`=?",
+        "s",
+        [$username, $verificationCode]
+    );
     $teacherRownumber = $teacherResultset->num_rows;
 
     if($teacherRownumber == 1){
-        Database::insertUpdateDelete("UPDATE `teacher` SET `password`='".$newPassword."' WHERE `username`='".$username."'");
+        Database::insertUpdateDelete(
+            "UPDATE `teacher` SET `password`=? WHERE `username`=?",
+            "s",
+            [$newPassword, $username]
+        );
         echo("success");
     }else{
         echo("Invalid Username or Verification Code");

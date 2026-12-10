@@ -6,7 +6,11 @@ require "connection.php";
 if (isset($_GET["vcode"])) {
     $verificationcode = $_GET["vcode"];
     if (!empty($verificationcode)) {
-        $adminResultset = Database::search("SELECT * FROM `admin` WHERE `verification_code`='" . $verificationcode . "'");
+        $adminResultset = Database::search(
+            "SELECT * FROM `admin` WHERE `verification_code`=?",
+            "s",
+            [$verificationcode]
+        );
         $adminRownumber = $adminResultset->num_rows;
 
         if ($adminRownumber == 1) {

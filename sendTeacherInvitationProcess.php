@@ -13,7 +13,11 @@ $email = $_POST["email"];
 $mobile = $_POST["mobile"];
 $gender = $_POST["gender"];
 
-$teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `email`='" . $email . "' AND `user_type`='1'");
+$teacherResultset = Database::search(
+    "SELECT * FROM `teacher` WHERE `email`=? AND `user_type`='1'",
+    "s",
+    [$email]
+);
 $teacherRownumber = $teacherResultset->num_rows;
 $teacherData = $teacherResultset->fetch_assoc();
 
@@ -43,8 +47,7 @@ if ($teacherRownumber == 1) {
     } else if ($gender == 0) {
         echo ("Please select teacher's gender");
     } else {
-        function generateUniqId($startNum, $idLenght)
-        {
+        function generateUniqId($startNum, $idLenght) {
             $uniqId = uniqid();
             $newUniqId = substr($uniqId, intval($startNum), intval($idLenght));
             return $newUniqId;
@@ -59,10 +62,18 @@ if ($teacherRownumber == 1) {
         $datetime->setTimezone($timezone);
         $date = $datetime->format("Y-m-d H:i:s");
 
-        Database::insertUpdateDelete("INSERT INTO `teacher` (`email`,`password`,`first_name`,`last_name`,`mobile`,`joined_date`,`block_status`,`verify_status`,`gender_id`,`username`,`user_type`) 
-        VALUES ('" . $email . "','" . $password . "','" . $firstname . "','" . $lastname . "','" . $mobile . "','" . $date . "','1','2','" . $gender . "','".$userName."','1')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `teacher` (`email`,`password`,`first_name`,`last_name`,`mobile`,`joined_date`,`block_status`,`verify_status`,`gender_id`,`username`,`user_type`) 
+        VALUES (?,?,?,?,?,?,'1','2',?,?,'1')",
+            "s",
+            [$email, $password, $firstname, $lastname, $mobile, $date, $gender, $userName]
+        );
 
-        Database::insertUpdateDelete("INSERT INTO `unique_code` (`name`,`teacher_email`,`status`) VALUES ('".$oneTimeCode."','".$email."','1')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `unique_code` (`name`,`teacher_email`,`status`) VALUES (?,?,'1')",
+            "s",
+            [$oneTimeCode, $email]
+        );
 
         $mail = new PHPMailer;
         $mail->IsSMTP();
@@ -102,8 +113,16 @@ if ($teacherRownumber == 1) {
         $mail->Body = $bodyContent;
 
         if (!$mail->send()) {
-            Database::insertUpdateDelete("DELETE FROM `unique_code` WHERE `teacher_email`='".$email."'");
-            Database::insertUpdateDelete("DELETE FROM `teacher` WHERE `email`='".$email."'");
+            Database::insertUpdateDelete(
+                "DELETE FROM `unique_code` WHERE `teacher_email`=?",
+                "s",
+                [$email]
+            );
+            Database::insertUpdateDelete(
+                "DELETE FROM `teacher` WHERE `email`=?",
+                "s",
+                [$email]
+            );
             echo ("Invitation sending failed");
         } else {
             echo ("success");

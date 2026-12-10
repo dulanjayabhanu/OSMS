@@ -31,10 +31,18 @@ if ($_SESSION["adminUser"]) {
                                     <h2 class="text-white" style="font-family: 'barlow-bold';">OSMS</h2>
                                 </div>
                                 <?php
-                                $adminResultset = Database::search("SELECT * FROM `admin` WHERE `email`='" . $_SESSION["adminUser"]["email"] . "'");
+                                $adminResultset = Database::search(
+                                    "SELECT * FROM `admin` WHERE `email`=?",
+                                    "s",
+                                    [$_SESSION["adminUser"]["email"]]
+                                );
                                 $adminRnumber = $adminResultset->num_rows;
                                 $adminData = $adminResultset->fetch_assoc();
-                                $profileResultset = Database::search("SELECT * FROM `admin_profile_image` WHERE `admin_email`='" . $_SESSION["adminUser"]["email"] . "'");
+                                $profileResultset = Database::search(
+                                    "SELECT * FROM `admin_profile_image` WHERE `admin_email`=?",
+                                    "s",
+                                    [$_SESSION["adminUser"]["email"]]
+                                );
                                 $profileData = $profileResultset->fetch_assoc();
                                 ?>
                                 <div class="col-12 p-1">
@@ -168,7 +176,11 @@ if ($_SESSION["adminUser"]) {
                                                 <div class="col-12 d-grid">
                                                     <select class="def-input bg-white" disabled>
                                                         <?php
-                                                        $genderResultset = Database::search("SELECT * FROM `gender` WHERE `id`='" . $adminData["gender_id"] . "'");
+                                                        $genderResultset = Database::search(
+                                                            "SELECT * FROM `gender` WHERE `id`=?",
+                                                            "s",
+                                                            [$adminData["gender_id"]]
+                                                        );
                                                         $genderData = $genderResultset->fetch_assoc();
                                                         ?>
                                                         <option class="text-primary"><?php echo ($genderData["name"]); ?></option>

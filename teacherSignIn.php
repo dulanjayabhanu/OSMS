@@ -171,17 +171,7 @@ if (isset($_GET["code"])) {
                                                 <div class="col-12">
                                                     <div class="row g-2">
                                                         <div class="col-10 d-grid">
-                                                            <?php
-                                                            if (isset($_COOKIE["password"])) {
-                                                            ?>
-                                                                <input class="def-input" type="password" value="<?php echo ($_COOKIE["password"]); ?>" id="password2" />
-                                                            <?php
-                                                            } else {
-                                                            ?>
-                                                                <input class="def-input" type="password" id="password2" />
-                                                            <?php
-                                                            }
-                                                            ?>
+                                                            <input class="def-input" type="password" id="password2" />
                                                         </div>
                                                         <div class="col-2 d-grid">
                                                             <button class="def-btn def-btn-primary" onclick="hiddenPassword2();"><i class="bi bi-eye-slash-fill text-white" id="pass-icon2"></i></button>

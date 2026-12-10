@@ -10,20 +10,27 @@ use PHPMailer\PHPMailer\PHPMailer;
 if(isset($_POST["username"])){
     $username = $_POST["username"];
 
-    $officerResultset = Database::search("SELECT * FROM `teacher` WHERE `username`='".$username."'");
+    $officerResultset = Database::search(
+        "SELECT * FROM `teacher` WHERE `username`=?",
+        "s",
+        [$username]
+    );
     $officerRownumber = $officerResultset->num_rows;
 
     if($officerRownumber == 1){
         $officerData = $officerResultset->fetch_assoc();
 
-        function generateUniqId($startNum, $idLenght)
-        {
+        function generateUniqId($startNum, $idLenght) {
             $uniqId = uniqid();
             $newUniqId = substr($uniqId, intval($startNum), intval($idLenght));
             return $newUniqId;
         }
         $verificationCode = generateUniqId(5,6);
-        Database::insertUpdateDelete("UPDATE `teacher` SET `verification_code`='".$verificationCode."' WHERE `username`='".$username."'");
+        Database::insertUpdateDelete(
+            "UPDATE `teacher` SET `verification_code`=? WHERE `username`=?",
+            "s",
+            [$verificationCode, $username]
+        );
 
         $mail = new PHPMailer;
             $mail->IsSMTP();

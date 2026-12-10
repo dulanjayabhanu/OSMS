@@ -27,16 +27,32 @@ if ($teacherRownumber < 1) {
     $numberOfPage = ceil($teacherRownumber / $resultsPerPage);
 
     $pageResults = ($pageNo - 1) * $resultsPerPage;
-    $selectedResultset = Database::search($query . " LIMIT " . $resultsPerPage . " OFFSET " . $pageResults);
+    $selectedResultset = Database::search(
+        $query . " LIMIT ? OFFSET ?",
+        "s",
+        [$resultsPerPage, $pageResults]
+    );
     $selectedRownumber = $selectedResultset->num_rows;
 
     for ($x = 0; $x < $selectedRownumber; $x++) {
         $selectedData = $selectedResultset->fetch_assoc();
-        $teacherProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $selectedData["email"] . "'");
-        $teacherClassResultset = Database::search("SELECT DISTINCT `grade`.`name` FROM `teacher_has_subject` INNER JOIN `grade` ON
-        teacher_has_subject.grade_id=grade.id WHERE `teacher_has_subject`.`teacher_email`='" . $selectedData["email"] . "'");
-        $teacherSubjectResultset = Database::search("SELECT DISTINCT `subject`.`name` FROM `teacher_has_subject` INNER JOIN `subject` ON
-        teacher_has_subject.subject_id=subject.id WHERE `teacher_has_subject`.`teacher_email`='" . $selectedData["email"] . "'");
+        $teacherProfileResultset = Database::search(
+            "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+            "s",
+            [$selectedData["email"]]
+        );
+        $teacherClassResultset = Database::search(
+            "SELECT DISTINCT `grade`.`name` FROM `teacher_has_subject` INNER JOIN `grade` ON
+        teacher_has_subject.grade_id=grade.id WHERE `teacher_has_subject`.`teacher_email`=?",
+            "s",
+            [$selectedData["email"]]
+        );
+        $teacherSubjectResultset = Database::search(
+            "SELECT DISTINCT `subject`.`name` FROM `teacher_has_subject` INNER JOIN `subject` ON
+        teacher_has_subject.subject_id=subject.id WHERE `teacher_has_subject`.`teacher_email`=?",
+            "s",
+            [$selectedData["email"]]
+        );
     ?>
         <!-- Teacher card -->
         <div class="col-6 col-lg-12 p-2">

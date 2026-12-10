@@ -45,7 +45,11 @@ if ($_SESSION["student"]["payment_status"] == 3 | $_SESSION["student"]["payment_
                                     </div>
                                     <div class="col-12 p-1">
                                         <?php
-                                        $studentProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $student["email"] . "'");
+                                        $studentProfileResultset = Database::search(
+                                            "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                                            "s",
+                                            [$student["email"]]
+                                        );
                                         $studentProfileRownumber = $studentProfileResultset->num_rows;
 
                                         if ($studentProfileRownumber > 0) {
@@ -65,7 +69,11 @@ if ($_SESSION["student"]["payment_status"] == 3 | $_SESSION["student"]["payment_
                                         ?>
                                     </div>
                                     <?php
-                                    $studentResultset = Database::search("SELECT * FROM `student` WHERE `email`='" . $student["email"] . "'");
+                                    $studentResultset = Database::search(
+                                        "SELECT * FROM `student` WHERE `email`=?",
+                                        "s",
+                                        [$student["email"]]
+                                    );
                                     $studentData = $studentResultset->fetch_assoc();
                                     ?>
                                     <div class="col-12 text-center pb-2">
@@ -246,7 +254,11 @@ if ($_SESSION["student"]["payment_status"] == 3 | $_SESSION["student"]["payment_
                                                     </div>
                                                 </div>
                                                 <?php
-                                                $studentHasAddressResultset = Database::search("SELECT * FROM `student_has_address` WHERE `student_email`='" . $studentData["email"] . "'");
+                                                $studentHasAddressResultset = Database::search(
+                                                    "SELECT * FROM `student_has_address` WHERE `student_email`=?",
+                                                    "s",
+                                                    [$studentData["email"]]
+                                                );
                                                 $studentHasAddressRownumber = $studentHasAddressResultset->num_rows;
                                                 $studentHasAddressData = $studentHasAddressResultset->fetch_assoc();
                                                 ?>
@@ -383,7 +395,11 @@ if ($_SESSION["student"]["payment_status"] == 3 | $_SESSION["student"]["payment_
                                                 </div>
                                                 <div class="col-12 col-lg-6 p-3">
                                                     <?php
-                                                    $parentResultset = Database::search("SELECT * FROM `parent` WHERE `email`='" . $studentData["parent_email"] . "'");
+                                                    $parentResultset = Database::search(
+                                                        "SELECT * FROM `parent` WHERE `email`=?",
+                                                        "s",
+                                                        [$studentData["parent_email"]]
+                                                    );
                                                     $parentData = $parentResultset->fetch_assoc();
                                                     ?>
                                                     <div class="col-12">
@@ -428,7 +444,11 @@ if ($_SESSION["student"]["payment_status"] == 3 | $_SESSION["student"]["payment_
                                                     <div class="col-12 d-grid">
                                                         <select class="def-input bg-white" disabled>
                                                             <?php
-                                                            $genderResultset = Database::search("SELECT * FROM `gender` WHERE `id`='" . $studentData["gender_id"] . "'");
+                                                            $genderResultset = Database::search(
+                                                                "SELECT * FROM `gender` WHERE `id`=?",
+                                                                "s",
+                                                                [$studentData["gender_id"]]
+                                                            );
                                                             $genderData = $genderResultset->fetch_assoc();
                                                             ?>
                                                             <option class="text-primary"><?php echo ($genderData["name"]); ?></option>
@@ -442,7 +462,11 @@ if ($_SESSION["student"]["payment_status"] == 3 | $_SESSION["student"]["payment_
                                                     <div class="col-12 d-grid">
                                                         <select class="def-input bg-white" disabled>
                                                             <?php
-                                                            $mediumResultset = Database::search("SELECT * FROM `medium` WHERE `id`='" . $studentData["medium_id"] . "'");
+                                                            $mediumResultset = Database::search(
+                                                                "SELECT * FROM `medium` WHERE `id`=?",
+                                                                "s",
+                                                                [$studentData["medium_id"]]
+                                                            );
                                                             $mediumData = $mediumResultset->fetch_assoc();
                                                             ?>
                                                             <option class="text-primary"><?php echo ($mediumData["name"]); ?></option>

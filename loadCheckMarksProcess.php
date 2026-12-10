@@ -4,10 +4,14 @@ require "connection.php";
 if (isset($_GET["id"])) {
     $id = $_GET["id"];
 
-    $studentAnswerResultset = Database::search("SELECT * FROM `answer_sheet` INNER JOIN `assignment` ON
+    $studentAnswerResultset = Database::search(
+        "SELECT * FROM `answer_sheet` INNER JOIN `assignment` ON
             answer_sheet.assignment_id=assignment.id INNER JOIN `classroom` ON
             assignment.classroom_id=classroom.id INNER JOIN `student` ON
-            classroom.student_email=student.email WHERE `assignment_id`='" . $id . "'");
+            classroom.student_email=student.email WHERE `assignment_id`=?",
+            "s",
+            [$id]
+    );
     $studentAnswerRownumber = $studentAnswerResultset->num_rows;
 
     for ($s = 0; $s < $studentAnswerRownumber; $s++) {
@@ -17,7 +21,11 @@ if (isset($_GET["id"])) {
             <div class="row">
                 <div class="offset-2 offset-lg-0 col-3 col-lg-1 bg-white d-flex flex-row justify-content-center align-items-center">
                     <?php
-                    $studentProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $studentAnswerData["email"] . "'");
+                    $studentProfileResultset = Database::search(
+                        "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                        "s",
+                        [$studentAnswerData["email"]]
+                    );
                     $studentProfileRownumber = $studentProfileResultset->num_rows;
                     if ($studentProfileRownumber > 0) {
                         $studentProfileData = $studentProfileResultset->fetch_assoc();
@@ -44,7 +52,11 @@ if (isset($_GET["id"])) {
                 </div>
                 <div class="col-12 col-lg-2 d-grid mt-3 mt-lg-0">
                     <?php
-                    $answerResultset = Database::search("SELECT * FROM `answer_sheet` WHERE `assignment_id`='" . $studentAnswerData["assignment_id"] . "'");
+                    $answerResultset = Database::search(
+                        "SELECT * FROM `answer_sheet` WHERE `assignment_id`=?",
+                        "s",
+                        [$studentAnswerData["assignment_id"]]
+                    );
                     $answerData = $answerResultset->fetch_assoc();
 
                     $answerSrc = $answerData["name"];

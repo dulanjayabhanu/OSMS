@@ -34,7 +34,11 @@ if (isset($_SESSION["teacher"])) {
                                 <div class="col-12 p-1">
                                     <div class="col-12 d-flex flex-row justify-content-center align-items-center p-1">
                                     <?php
-                                    $teacherProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                    $teacherProfileResultset = Database::search(
+                                        "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                                        "s",
+                                        [$teacher["email"]]
+                                    );
                                     $teacherProfileRownumber = $teacherProfileResultset->num_rows;
 
                                     if ($teacherProfileRownumber > 0) {
@@ -125,14 +129,22 @@ if (isset($_SESSION["teacher"])) {
                                             </div>
                                             <div class="col-12 col-lg-3">
                                                 <?php
-                                                $allClassRoomResultset = Database::search("SELECT * FROM `classroom` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                                $allClassRoomResultset = Database::search(
+                                                    "SELECT * FROM `classroom` WHERE `teacher_email`=?",
+                                                    "s",
+                                                    [$teacher["email"]]
+                                                );
                                                 $allClassRoomRownumber = $allClassRoomResultset->num_rows;
                                                 $classCounter = 0;
 
                                                 for ($a = 0; $a < $allClassRoomRownumber; $a++) {
                                                     $allClassRoomData = $allClassRoomResultset->fetch_assoc();
 
-                                                    $allClassResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $allClassRoomData["grade_id"] . "'");
+                                                    $allClassResultset = Database::search(
+                                                        "SELECT * FROM `grade` WHERE `id`=?",
+                                                        "s",
+                                                        [$allClassRoomData["grade_id"]]
+                                                    );
                                                     $allClassData = $allClassResultset->fetch_assoc();
 
                                                     if ($allClassRoomData["grade_id"] == $allClassData["id"]) {
@@ -186,7 +198,11 @@ if (isset($_SESSION["teacher"])) {
                                                         $pageNo = 1;
                                                     }
 
-                                                    $teacherHasSubjectResultset1 = Database::search("SELECT * FROM `teacher_has_subject` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                                    $teacherHasSubjectResultset1 = Database::search(
+                                                        "SELECT * FROM `teacher_has_subject` WHERE `teacher_email`=?",
+                                                        "s",
+                                                        [$teacher["email"]]
+                                                    );
                                                     $teacherHasSubjectData1 = $teacherHasSubjectResultset1->fetch_assoc();
                                                     $query = "SELECT * FROM `assignment` WHERE `type`='1'";
 
@@ -309,13 +325,21 @@ if (isset($_SESSION["teacher"])) {
                                                 <select type="text" class="def-input bg-white" id="lesson-class">
                                                     <option value="0">Select Class</option>
                                                     <?php
-                                                    $classRoomResultset = Database::search("SELECT DISTINCT `grade_id` FROM `classroom` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                                    $classRoomResultset = Database::search(
+                                                        "SELECT DISTINCT `grade_id` FROM `classroom` WHERE `teacher_email`=?",
+                                                        "s",
+                                                        [$teacher["email"]]
+                                                    );
                                                     $classRoomRownumber = $classRoomResultset->num_rows;
 
                                                     for ($c = 0; $c < $classRoomRownumber; $c++) {
                                                         $classRoomData = $classRoomResultset->fetch_assoc();
 
-                                                        $classResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $classRoomData["grade_id"] . "'");
+                                                        $classResultset = Database::search(
+                                                            "SELECT * FROM `grade` WHERE `id`=?",
+                                                            "s",
+                                                            [$classRoomData["grade_id"]]
+                                                        );
                                                         $classData = $classResultset->fetch_assoc();
 
                                                         if ($classRoomData["grade_id"] == $classData["id"]) {
@@ -338,16 +362,28 @@ if (isset($_SESSION["teacher"])) {
                                                 <select type="text" class="def-input bg-white" id="lesson-subject">
                                                     <option value="0">Select Subject</option>
                                                     <?php
-                                                    $classRoomResultset2 = Database::search("SELECT DISTINCT `grade_id` FROM `classroom` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                                    $classRoomResultset2 = Database::search(
+                                                        "SELECT DISTINCT `grade_id` FROM `classroom` WHERE `teacher_email`=?",
+                                                        "s",
+                                                        [$teacher["email"]]
+                                                    );
                                                     $classRoomRownumber2 = $classRoomResultset2->num_rows;
 
                                                     for ($c = 0; $c < $classRoomRownumber2; $c++) {
                                                         $classRoomData2 = $classRoomResultset2->fetch_assoc();
 
-                                                        $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `grade_id`='" . $classRoomData2["grade_id"] . "'");
+                                                        $teacherHasSubjectResultset = Database::search(
+                                                            "SELECT * FROM `teacher_has_subject` WHERE `grade_id`=?",
+                                                            "s",
+                                                            [$classRoomData2["grade_id"]]
+                                                        );
                                                         $teacherHasSubjectData = $teacherHasSubjectResultset->fetch_assoc();
 
-                                                        $subjectResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $teacherHasSubjectData["subject_id"] . "'");
+                                                        $subjectResultset = Database::search(
+                                                            "SELECT * FROM `subject` WHERE `id`=?",
+                                                            "s",
+                                                            [$teacherHasSubjectData["subject_id"]]
+                                                        );
                                                         $subjectData = $subjectResultset->fetch_assoc();
 
                                                         if ($teacherHasSubjectData["subject_id"] == $subjectData["id"]) {
@@ -411,13 +447,21 @@ if (isset($_SESSION["teacher"])) {
                                                 <select type="text" class="def-input bg-white" id="assignment-class">
                                                     <option value="0">Select Class</option>
                                                     <?php
-                                                    $classRoomResultset = Database::search("SELECT * FROM `classroom` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                                    $classRoomResultset = Database::search(
+                                                        "SELECT * FROM `classroom` WHERE `teacher_email`=?",
+                                                        "s",
+                                                        [$teacher["email"]]
+                                                    );
                                                     $classRoomRownumber = $classRoomResultset->num_rows;
 
                                                     for ($c = 0; $c < $classRoomRownumber; $c++) {
                                                         $classRoomData = $classRoomResultset->fetch_assoc();
 
-                                                        $classResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $classRoomData["grade_id"] . "'");
+                                                        $classResultset = Database::search(
+                                                            "SELECT * FROM `grade` WHERE `id`=?",
+                                                            "s",
+                                                            [$classRoomData["grade_id"]]
+                                                        );
                                                         $classData = $classResultset->fetch_assoc();
 
                                                         if ($classRoomData["grade_id"] == $classData["id"]) {
@@ -440,16 +484,28 @@ if (isset($_SESSION["teacher"])) {
                                                 <select type="text" class="def-input bg-white" id="assignment-subject">
                                                     <option value="0">Select Subject</option>
                                                     <?php
-                                                    $classRoomResultset2 = Database::search("SELECT * FROM `classroom` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                                    $classRoomResultset2 = Database::search(
+                                                        "SELECT * FROM `classroom` WHERE `teacher_email`=?",
+                                                        "s",
+                                                        [$teacher["email"]]
+                                                    );
                                                     $classRoomRownumber2 = $classRoomResultset2->num_rows;
 
                                                     for ($c = 0; $c < $classRoomRownumber2; $c++) {
                                                         $classRoomData2 = $classRoomResultset2->fetch_assoc();
 
-                                                        $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `grade_id`='" . $classRoomData2["grade_id"] . "'");
+                                                        $teacherHasSubjectResultset = Database::search(
+                                                            "SELECT * FROM `teacher_has_subject` WHERE `grade_id`=?",
+                                                            "s",
+                                                            [$classRoomData2["grade_id"]]
+                                                        );
                                                         $teacherHasSubjectData = $teacherHasSubjectResultset->fetch_assoc();
 
-                                                        $subjectResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $teacherHasSubjectData["subject_id"] . "'");
+                                                        $subjectResultset = Database::search(
+                                                            "SELECT * FROM `subject` WHERE `id`=?",
+                                                            "s",
+                                                            [$teacherHasSubjectData["subject_id"]]
+                                                        );
                                                         $subjectData = $subjectResultset->fetch_assoc();
 
                                                         if ($teacherHasSubjectData["subject_id"] == $subjectData["id"]) {
