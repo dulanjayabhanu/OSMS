@@ -22,16 +22,32 @@ if (isset($_SESSION["student"])) {
                     $newFileExtention = ".txt";
                 }
 
-                $assignmentResultset = Database::search("SELECT * FROM `assignment` WHERE `id`='" . $assignmentId . "' AND `type`='1'");
+                $assignmentResultset = Database::search(
+                    "SELECT * FROM `assignment` WHERE `id`=? AND `type`='1'",
+                    "s",
+                    [$assignmentId]
+                );
                 $assignmentData = $assignmentResultset->fetch_assoc();
 
-                $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `id`='".$assignmentData["teacher_has_subject_id"]."'");
+                $teacherHasSubjectResultset = Database::search(
+                    "SELECT * FROM `teacher_has_subject` WHERE `id`=?",
+                    "s",
+                    [$assignmentData["teacher_has_subject_id"]]
+                );
                 $teacherHasSubjectData = $teacherHasSubjectResultset->fetch_assoc();
 
-                $classResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $teacherHasSubjectData["grade_id"] . "'");
+                $classResultset = Database::search(
+                    "SELECT * FROM `grade` WHERE `id`=?",
+                    "s",
+                    [$teacherHasSubjectData["grade_id"]]
+                );
                 $classData = $classResultset->fetch_assoc();
 
-                $subjectResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $teacherHasSubjectData["subject_id"] . "'");
+                $subjectResultset = Database::search(
+                    "SELECT * FROM `subject` WHERE `id`=?",
+                    "s",
+                    [$teacherHasSubjectData["subject_id"]]
+                );
                 $subjectData = $subjectResultset->fetch_assoc();
 
                 $tdate = new DateTime();
@@ -39,8 +55,7 @@ if (isset($_SESSION["student"])) {
                 $tdate->setTimezone($tz);
                 $currentDate = $tdate->format("Y-m-d H:i:s");
 
-                function generateUniqId($startNum, $idLenght)
-                {
+                function generateUniqId($startNum, $idLenght) {
                     $uniqId = uniqid();
                     $newUniqId = substr($uniqId, intval($startNum), intval($idLenght));
                     return $newUniqId;
@@ -50,7 +65,12 @@ if (isset($_SESSION["student"])) {
                 $filename = "resources/answer_sheet/" . date("Y") . "_" . $classData["name"] . "_" . $subjectData["name"] . "_AnswerSheet" . $assUniqId . $newFileExtention;
                 move_uploaded_file($doc["tmp_name"], $filename);
 
-                Database::insertUpdateDelete("INSERT INTO `answer_sheet` (`name`,`submit_date`,`assignment_id`,`status`) VALUES ('" . $filename . "','" . $currentDate . "','" . $assignmentId . "','2')");
+                Database::insertUpdateDelete(
+                    "INSERT INTO `answer_sheet` (`name`,`submit_date`,`assignment_id`,`status`) 
+                    VALUES (?,?,?,'2')",
+                    "s",
+                    [$filename, $currentDate, $assignmentId]
+                );
                 echo ("Answer Sheet Uploaded");
             } else {
                 echo ("Unsupported File Type");

@@ -27,12 +27,20 @@ if ($officerRownumber < 1) {
     $numberOfPage = ceil($officerRownumber / $resultsPerPage);
 
     $pageResults = ($pageNo - 1) * $resultsPerPage;
-    $selectedResultset = Database::search($query . " LIMIT " . $resultsPerPage . " OFFSET " . $pageResults);
+    $selectedResultset = Database::search(
+        $query . " LIMIT ? OFFSET ?" ,
+        "s",
+        [$resultsPerPage, $pageResults]
+    );
     $selectedRownumber = $selectedResultset->num_rows;
 
     for ($x = 0; $x < $selectedRownumber; $x++) {
         $selectedData = $selectedResultset->fetch_assoc();
-        $officerProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $selectedData["email"] . "'");
+        $officerProfileResultset = Database::search(
+            "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+            "s",
+            [$selectedData["email"]]
+        );
     ?>
         <!-- Academic officer card -->
         <div class="col-6 col-lg-12 p-2">

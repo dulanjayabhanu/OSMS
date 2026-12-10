@@ -34,13 +34,25 @@ if(isset($_SESSION["student"])){
             $filename = "resources/images/profile_image/".$_SESSION["student"]["first_name"]."_".uniqid().$newFileExtention;
             move_uploaded_file($image["tmp_name"], $filename);
 
-            $imageResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='".$_SESSION["student"]["email"]."'");
+            $imageResultset = Database::search(
+                "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                "s",
+                [$_SESSION["student"]["email"]]
+            );
             $imageRownumber = $imageResultset->num_rows;
 
             if($imageRownumber == 1){
-                Database::insertUpdateDelete("UPDATE `student_profile_image` SET `path`='".$filename."' WHERE `student_email`='".$_SESSION["student"]["email"]."'");
+                Database::insertUpdateDelete(
+                    "UPDATE `student_profile_image` SET `path`=? WHERE `student_email`=?",
+                    "s",
+                    [$filename, $_SESSION["student"]["email"]]
+                );
             }else{
-                Database::insertUpdateDelete("INSERT INTO `student_profile_image` (`path`,`student_email`) VALUES ('".$filename."','".$_SESSION["student"]["email"]."')");
+                Database::insertUpdateDelete(
+                    "INSERT INTO `student_profile_image` (`path`,`student_email`) VALUES (?,?)",
+                    "s",
+                    [$filename, $_SESSION["student"]["email"]]
+                );
             }
 
         }else{
@@ -48,15 +60,36 @@ if(isset($_SESSION["student"])){
         }
     }
 
-    Database::insertUpdateDelete("UPDATE `student` SET `first_name`='".$fname."',`last_name`='".$lname."',`mobile`='".$mobile."',`date_of_birth`='".$dateOfBirth."' WHERE `email`='".$_SESSION["student"]["email"]."'");
-    $studentHasAddressResultset = Database::search("SELECT * FROM `student_has_address` WHERE `student_email`='".$_SESSION["student"]["email"]."'");
+    Database::insertUpdateDelete(
+        "UPDATE `student` SET `first_name`=?,`last_name`=?,`mobile`=?,`date_of_birth`=? WHERE `email`=?",
+        "s",
+        [$fname, $lname, $mobile, $dateOfBirth, $_SESSION["student"]["email"]]
+    );
+    $studentHasAddressResultset = Database::search(
+        "SELECT * FROM `student_has_address` WHERE `student_email`=?",
+        "s",
+        [$_SESSION["student"]["email"]]
+    );
     $studentHasAddressRownumber = $studentHasAddressResultset->num_rows;
     if($studentHasAddressRownumber == 0){
-        Database::insertUpdateDelete("INSERT INTO `student_has_address` (`student_email`,`city_id`,`line1`,`line2`,`postal_code`) VALUES ('".$_SESSION["student"]["email"]."','".$city."','".$line1."','".$line2."','".$postalCode."')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `student_has_address` (`student_email`,`city_id`,`line1`,`line2`,`postal_code`) 
+            VALUES (?,?,?,?,?)",
+            "s",
+            [$_SESSION["student"]["email"], $city, $line1, $line2, $postalCode]
+        );
     }else{
-        Database::insertUpdateDelete("UPDATE `student_has_address` SET `city_id`='".$city."',`line1`='".$line1."',`line2`='".$line2."',`postal_code`='".$postalCode."' WHERE `student_email`='".$_SESSION["student"]["email"]."'");
+        Database::insertUpdateDelete(
+            "UPDATE `student_has_address` SET `city_id`=?,`line1`=?,`line2`=?,`postal_code`=? WHERE `student_email`=?",
+            "s",
+            [$city, $line1, $line2, $postalCode, $_SESSION["student"]["email"]]
+        );
     }
-    Database::insertUpdateDelete("UPDATE `parent` SET `first_name`='".$parentFirstName."',`last_name`='".$parentLastName."' WHERE `email`='".$_SESSION["student"]["parent_email"]."'");
+    Database::insertUpdateDelete(
+        "UPDATE `parent` SET `first_name`=?,`last_name`=? WHERE `email`=?",
+        "s",
+        [$parentFirstName, $parentLastName, $_SESSION["student"]["parent_email"]]
+    );
     echo("profile updated");
 }else{
     header("Location:studentDashboard.php");

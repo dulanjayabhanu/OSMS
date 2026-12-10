@@ -18,16 +18,32 @@ $medium = $_POST["medium"];
 $parentEmail = $_POST["parentEmail"];
 $nationality = $_POST["nationality"];
 
-$studentResultset = Database::search("SELECT * FROM `student` WHERE `email`='" . $email . "'");
+$studentResultset = Database::search(
+    "SELECT * FROM `student` WHERE `email`=?",
+    "s",
+    [$email]
+);
 $studentRownumber = $studentResultset->num_rows;
 
-$classRoomResultset = Database::search("SELECT * FROM `classroom` WHERE `student_email`='" . $email . "'");
+$classRoomResultset = Database::search(
+    "SELECT * FROM `classroom` WHERE `student_email`=?",
+    "s",
+    [$email]
+);
 $classRoomRownumber = $classRoomResultset->num_rows;
 
-$parentResultset = Database::search("SELECT * FROM `parent` WHERE `email`='" . $parentEmail . "'");
+$parentResultset = Database::search(
+    "SELECT * FROM `parent` WHERE `email`=?",
+    "s",
+    [$parentEmail]
+);
 $parentRownumber = $parentResultset->num_rows;
 
-$teacherResultset = Database::search("SELECT `teacher_email` FROM `teacher_has_subject` WHERE `grade_id`='" . $class . "'");
+$teacherResultset = Database::search(
+    "SELECT `teacher_email` FROM `teacher_has_subject` WHERE `grade_id`=?",
+    "s",
+    [$class]
+);
 $teacherRownumber = $teacherResultset->num_rows;
 
 if ($studentRownumber == 1) {
@@ -83,8 +99,7 @@ if ($studentRownumber == 1) {
     } else if ($medium == 0) {
         echo ("Please select a medium");
     } else {
-        function generateUniqId($startNum, $idLenght)
-        {
+        function generateUniqId($startNum, $idLenght) {
             $uniqId = uniqid();
             $newUniqId = substr($uniqId, intval($startNum), intval($idLenght));
             return $newUniqId;
@@ -101,14 +116,30 @@ if ($studentRownumber == 1) {
 
         $currentYear = date("Y");
 
-        Database::insertUpdateDelete("INSERT INTO `parent` (`email`) VALUES ('" . $parentEmail . "')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `parent` (`email`) VALUES (?)",
+            "s",
+            [$parentEmail]
+        );
 
-        Database::insertUpdateDelete("INSERT INTO `student` (`email`,`password`,`first_name`,`last_name`,`date_of_birth`,`mobile`,`joined_date`,`block_status`,`verify_status`,`username`,`nationality`,`gender_id`,`medium_id`,`parent_email`,`payment_status`) 
-            VALUES ('" . $email . "','" . $password . "','" . $firstname . "','" . $lastname . "','" . $dateOfBirth . "','" . $mobile . "','" . $date . "','1','2','" . $userName . "','" . $nationality . "','" . $gender . "','" . $medium . "','" . $parentEmail . "','2')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `student` (`email`,`password`,`first_name`,`last_name`,`date_of_birth`,`mobile`,`joined_date`,`block_status`,`verify_status`,`username`,`nationality`,`gender_id`,`medium_id`,`parent_email`,`payment_status`) 
+            VALUES (?,?,?,?,?,?,?,'1','2',?,?,?,?,?,'2')",
+            "s",
+            [$email, $password, $firstname, $lastname, $dateOfBirth, $mobile, $date, $userName, $nationality, $gender, $medium, $parentEmail]
+        );
 
-        Database::insertUpdateDelete("INSERT INTO `student_unique_code` (`name`,`student_email`,`status`) VALUES ('" . $oneTimeCode . "','" . $email . "','1')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `student_unique_code` (`name`,`student_email`,`status`) VALUES (?,?,'1')",
+            "s",
+            [$oneTimeCode, $email]
+        );
 
-        Database::insertUpdateDelete("INSERT INTO `classroom` (`year`,`grade_id`,`teacher_email`,`student_email`) VALUES ('".$currentYear."','" . $class . "','" . $teacherData["teacher_email"] . "','" . $email . "')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `classroom` (`year`,`grade_id`,`teacher_email`,`student_email`) VALUES (?,?,?,?)",
+            "s",
+            [$currentYear, $class, $teacherData["teacher_email"], $email]
+        );
 
         $mail = new PHPMailer;
         $mail->IsSMTP();
@@ -148,10 +179,26 @@ if ($studentRownumber == 1) {
         $mail->Body = $bodyContent;
 
         if (!$mail->send()) {
-            Database::insertUpdateDelete("DELETE FROM `classroom` WHERE `student_email`='" . $email . "' AND `year`='".$currentYear."' AND `teacher_email`='" . $teacherData["teacher_email"] . "'");
-            Database::insertUpdateDelete("DELETE FROM `student_unique_code` WHERE `student_email`='" . $email . "'");
-            Database::insertUpdateDelete("DELETE FROM `student` WHERE `email`='" . $email . "'");
-            Database::insertUpdateDelete("DELETE FROM `parent` WHERE `email`='" . $parentEmail . "'");
+            Database::insertUpdateDelete(
+                "DELETE FROM `classroom` WHERE `student_email`=? AND `year`=? AND `teacher_email`=?",
+                "s",
+                [$email, $currentYear, $teacherData["teacher_email"]]
+            );
+            Database::insertUpdateDelete(
+                "DELETE FROM `student_unique_code` WHERE `student_email`=?",
+                "s",
+                [$email]
+            );
+            Database::insertUpdateDelete(
+                "DELETE FROM `student` WHERE `email`=?",
+                "s",
+                [$email]
+            );
+            Database::insertUpdateDelete(
+                "DELETE FROM `parent` WHERE `email`=?",
+                "s",
+                [$parentEmail]
+            );
             echo ("Invitation sending failed");
         } else {
             echo ("success");

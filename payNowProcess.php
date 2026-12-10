@@ -5,18 +5,21 @@ require "connection.php";
 if(isset($_SESSION["student"])){
     $email = $_GET["email"];
 
-    $array;
+    $array = [];
 
-    function generateUniqId($startNum, $idLenght)
-        {
-            $uniqId = uniqid();
-            $newUniqId = substr($uniqId, intval($startNum), intval($idLenght));
-            return $newUniqId;
-        }
+    function generateUniqId($startNum, $idLenght) {
+        $uniqId = uniqid();
+        $newUniqId = substr($uniqId, intval($startNum), intval($idLenght));
+        return $newUniqId;
+    }
 
     $billId = "bill_".generateUniqId(6,5);
 
-    $cityResultset = Database::search("SELECT * FROM `student_has_address` WHERE `student_email`='".$email."'");
+    $cityResultset = Database::search(
+        "SELECT * FROM `student_has_address` WHERE `student_email`=?",
+        "s",
+        [$email]
+    );
     $cityRownumber = $cityResultset->num_rows;
 
     if($cityRownumber == 1){
@@ -25,7 +28,11 @@ if(isset($_SESSION["student"])){
         $cityId = $cityData["city_id"];
         $address = $cityData["line1"].", ".$cityData["line2"];
 
-        $districtresultset = Database::search("SELECT * FROM `city` WHERE `id`='".$cityId."'");
+        $districtresultset = Database::search(
+            "SELECT * FROM `city` WHERE `id`=?",
+            "s",
+            [$cityId]
+        );
         $districtData = $districtresultset->fetch_assoc();
 
         $amount = 2000;

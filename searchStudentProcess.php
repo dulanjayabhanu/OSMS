@@ -7,16 +7,24 @@ $grade = $_POST["grade"];
 $query = "SELECT * FROM `student` INNER JOIN `classroom` ON
 student.email=classroom.student_email INNER JOIN `grade` ON
 classroom.grade_id=grade.id";
+$params = [];
 
 if (!empty($stname) & $grade == 0) {
-    $query .= " WHERE `first_name` LIKE '" . $stname . "%' OR `last_name` LIKE '" . $stname . "%'";
+    $query .= " WHERE `first_name` LIKE ? OR `last_name` LIKE ?";
+    $params = [$stname . "%", $stname . "%"];
 } else if (empty($stname) & $grade != 0) {
-    $query .= " WHERE `classroom`.`grade_id`='" . $grade . "'";
+    $query .= " WHERE `classroom`.`grade_id`=?";
+    $params = [$grade];
 } else if (!empty($stname) & $grade != 0) {
-    $query .= " WHERE `first_name` LIKE '" . $stname . "%' OR `last_name` LIKE '" . $stname . "%' AND `classroom`.`grade_id`='" . $grade . "'";
+    $query .= " WHERE `first_name` LIKE ? OR `last_name` LIKE ? AND `classroom`.`grade_id`=?";
+    $params = [$stname . "%", $stname . "%", $grade];
 }
 
-$studentResultset = Database::search($query);
+$studentResultset = Database::search(
+    $query,
+    "s",
+    $params
+);
 $studentRownumber = $studentResultset->num_rows;
 
 if ($studentRownumber > 0) {

@@ -2,10 +2,9 @@
 session_start();
 require "connection.php";
 
-Database::setUpConnection();
-$username = Database::$connection->real_escape_string($_POST["username"]);
-$password = Database::$connection->real_escape_string($_POST["password"]);
-$rememberme = $_POST["rememberme"];
+$username = $_POST["username"] ?? "";
+$password = $_POST["password"] ?? "";
+$rememberme = $_POST["rememberme"] ?? "false";
 
 if (empty($username)) {
     echo ("Please enter your Username");
@@ -16,22 +15,31 @@ if (empty($username)) {
 } else if (strlen($password) < 6 | strlen($password) > 20) {
     echo ("Password must be between 6 - 20 characters");
 } else {
-    $studentResultset = Database::search("SELECT * FROM `student` INNER JOIN `student_unique_code` ON
-    student.email=student_unique_code.student_email WHERE `username`='".$username."' AND `password`='".$password."' AND `student_unique_code`.`name`='' AND `block_status`='1'");
+    $studentResultset = Database::search(
+        "SELECT * FROM `student` INNER JOIN `student_unique_code` ON
+         student.email = student_unique_code.student_email
+         WHERE `username` = ? AND `password` = ?
+         AND `student_unique_code`.`name` = '' AND `block_status` = '1'",
+         "s",
+         [$username, $password]
+    );
     $studentRownumber = $studentResultset->num_rows;
 
     if($studentRownumber == 1){
         $studentData = $studentResultset->fetch_assoc();
+        unset($studentData["password"]);
+        session_regenerate_id(true);
         $_SESSION["student"] = $studentData;
 
         if($rememberme == "true"){
-            setcookie("stu-username",$username,time() + (60*60*24*365));
-            setcookie("stu-password",$password,time() + (60*60*24*365));
+            setcookie("stu-username", $username, time() + (60*60*24*365), "/", "", false, true);
         }else{
-            setcookie("stu-username","",time());
-            setcookie("stu-password","",time());
+            setcookie("stu-username", "", time() - 3600, "/");
         }
+        
+        setcookie("stu-password", "", time() - 3600, "/");
         echo("success");
+
     }else{
         echo("Invalid Username or Password");
     }

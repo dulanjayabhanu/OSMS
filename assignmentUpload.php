@@ -30,19 +30,39 @@ if (isset($_SESSION["teacher"])) {
                     $newFileExtention = ".txt";
                 }
 
-                $classResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $class . "'");
+                $classResultset = Database::search(
+                    "SELECT * FROM `grade` WHERE `id`=?",
+                    "s",
+                    [$class]
+                );
                 $classData = $classResultset->fetch_assoc();
 
-                $subjectResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $subject . "'");
+                $subjectResultset = Database::search(
+                    "SELECT * FROM `subject` WHERE `id`=?",
+                    "s",
+                    [$subject]
+                );
                 $subjectData = $subjectResultset->fetch_assoc();
 
-                $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `subject_id`='" . $subject . "' AND `grade_id`='" . $class . "' AND `teacher_email`='" . $_SESSION["teacher"]["email"] . "'");
+                $teacherHasSubjectResultset = Database::search(
+                    "SELECT * FROM `teacher_has_subject` WHERE `subject_id`=? AND `grade_id`=? AND `teacher_email`=?",
+                    "s",
+                    [$subject, $class, $_SESSION["teacher"]["email"]]
+                );
                 $teacherHasSubjectData = $teacherHasSubjectResultset->fetch_assoc();
 
-                $classRoomResultset = Database::search("SELECT * FROM `classroom` WHERE `grade_id`='" . $class . "' AND `teacher_email`='" . $_SESSION["teacher"]["email"] . "'");
+                $classRoomResultset = Database::search(
+                    "SELECT * FROM `classroom` WHERE `grade_id`=? AND `teacher_email`=?",
+                    "s",
+                    [$class, $_SESSION["teacher"]["email"]]
+                );
                 $classRoomData = $classRoomResultset->fetch_assoc();
 
-                $assignmentResultset = Database::search("SELECT * FROM `assignment` WHERE `classroom_id`='" . $classRoomData["id"] . "' AND `teacher_has_subject_id`='" . $teacherHasSubjectData["id"] . "' AND `type`='1'");
+                $assignmentResultset = Database::search(
+                    "SELECT * FROM `assignment` WHERE `classroom_id`=? AND `teacher_has_subject_id`=? AND `type`='1'",
+                    "s",
+                    [$classRoomData["id"], $teacherHasSubjectData["id"]]
+                );
                 $assignmentData = $assignmentResultset->fetch_assoc();
 
                 $tdate = new DateTime();
@@ -50,8 +70,7 @@ if (isset($_SESSION["teacher"])) {
                 $tdate->setTimezone($tz);
                 $currentDate = $tdate->format("Y-m-d H:i:s");
 
-                function generateUniqId($startNum, $idLenght)
-                {
+                function generateUniqId($startNum, $idLenght) {
                     $uniqId = uniqid();
                     $newUniqId = substr($uniqId, intval($startNum), intval($idLenght));
                     return $newUniqId;
@@ -61,7 +80,11 @@ if (isset($_SESSION["teacher"])) {
                 $filename = "resources/assignments/" . date("Y") . "_" . $classData["name"] . "_" . $subjectData["name"] . "_Assignment" . $assUniqId . $newFileExtention;
                 move_uploaded_file($doc["tmp_name"], $filename);
 
-                Database::insertUpdateDelete("INSERT INTO `assignment` (`name`,`deadline`,`classroom_id`,`teacher_has_subject_id`,`type`) VALUES ('" . $filename . "','" . $currentDate . "','" . $classRoomData["id"] . "','" . $teacherHasSubjectData["id"] . "','1')");
+                Database::insertUpdateDelete(
+                    "INSERT INTO `assignment` (`name`,`deadline`,`classroom_id`,`teacher_has_subject_id`,`type`) VALUES (?,?,?,?,'1')",
+                    "s",
+                    [$filename, $currentDate, $classRoomData["id"], $teacherHasSubjectData["id"]]
+                );
                 echo ("Assignment Uploaded");
             } else {
                 echo ("Unsupported File Type");

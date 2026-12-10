@@ -4,9 +4,17 @@ require "connection.php";
 if (isset($_GET["email"])) {
     $email = $_GET["email"];
 
-    $officerResultset = Database::search("SELECT * FROM `teacher` WHERE `email`='" . $email . "'");
+    $officerResultset = Database::search(
+        "SELECT * FROM `teacher` WHERE `email`=?",
+        "s",
+        [$email]
+    );
     $officerData = $officerResultset->fetch_assoc();
-    $officerProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $officerData["email"] . "'");
+    $officerProfileResultset = Database::search(
+        "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+        "s",
+        [$officerData["email"]]
+    );
 ?>
     <!-- Teacher detail area -->
     <div class="col-12 text-center pt-2 pb-2 border-bottom">
@@ -116,10 +124,14 @@ if (isset($_GET["email"])) {
                     </div>
                     <div class="col-7">
                         <?php
-                        $addressResultset = Database::search("SELECT * FROM `teacher_has_address` INNER JOIN `city` ON
+                        $addressResultset = Database::search(
+                            "SELECT * FROM `teacher_has_address` INNER JOIN `city` ON
                         teacher_has_address.city_id=city.id INNER JOIN `district` ON
                         city.district_id=district.id INNER JOIN `province` ON
-                        district.province_id=province.id WHERE `teacher_email`='" . $officerData["email"] . "'");
+                        district.province_id=province.id WHERE `teacher_email`=?",
+                            "s",
+                            [$officerData["email"]]
+                        );
                         $addressData = $addressResultset->fetch_assoc();
 
                         $cityResultset = Database::search("SELECT * FROM `city`");

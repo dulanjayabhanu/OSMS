@@ -4,7 +4,11 @@ require "connection.php";
 if(isset($_GET["email"])){
     $email = $_GET["email"];
 
-    $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `teacher_email`='".$email."'");
+    $teacherHasSubjectResultset = Database::search(
+        "SELECT * FROM `teacher_has_subject` WHERE `teacher_email`=?",
+        "s",
+        [$email]
+    );
     $teacherHasSubjectRownumber = $teacherHasSubjectResultset->num_rows;
 
     if ($teacherHasSubjectRownumber > 0) {
@@ -108,7 +112,7 @@ if(isset($_GET["email"])){
                             <span class="def-btn def-btn-danger" onclick="showAddNewCard();" style="cursor: pointer;"><i class="bi bi-x text-white"></i></span>
                         </div>
                         <div class="col-6 d-flex flex-row justify-content-center">
-                            <span class="def-btn def-btn-primary text-white" onclick="saveAddNewCard('<?php echo($teacherData['email']); ?>');" style="cursor: pointer;"><i class="bi bi-check2 text-white"></i></span>
+                            <span class="def-btn def-btn-primary text-white" onclick="saveAddNewCard('<?php echo($email); ?>');" style="cursor: pointer;"><i class="bi bi-check2 text-white"></i></span>
                         </div>
                     </div>
                 </div>

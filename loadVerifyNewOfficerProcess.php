@@ -39,7 +39,11 @@ if ($officerVerifyRownumber == 0) {
             <div class="row">
                 <div class="col-2 bg-white d-flex flex-row justify-content-center align-items-center">
                     <?php
-                    $officerVerifyProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $officerVerifyData["email"] . "'");
+                    $officerVerifyProfileResultset = Database::search(
+                        "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                        "s",
+                        [$officerVerifyData["email"]]
+                    );
                     $officerVerifyProfileRownumber = $officerVerifyProfileResultset->num_rows;
                     if ($officerVerifyProfileRownumber > 0) {
                         $officerVerifyProfileData = $officerVerifyProfileResultset->fetch_assoc();

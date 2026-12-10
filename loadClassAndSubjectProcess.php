@@ -4,14 +4,26 @@ require "connection.php";
 if (isset($_GET["email"])) {
     $email = $_GET["email"];
 
-    $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `email`='" . $email . "'");
+    $teacherResultset = Database::search(
+        "SELECT * FROM `teacher` WHERE `email`=?",
+        "s", 
+        [$email]
+    );
     $teacherData = $teacherResultset->fetch_assoc();
-    $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` INNER JOIN `subject` ON
+    $teacherHasSubjectResultset = Database::search(
+        "SELECT * FROM `teacher_has_subject` INNER JOIN `subject` ON
     teacher_has_subject.subject_id=`subject`.id INNER JOIN `grade` ON
-    teacher_has_subject.grade_id=grade.id WHERE `teacher_email`='" . $email . "'");
+    teacher_has_subject.grade_id=grade.id WHERE `teacher_email`=?",
+        "s",
+        [$email]
+    );
     $teacherHasSubjectRownumber = $teacherHasSubjectResultset->num_rows;
 
-    $teacherHasSubjectResultset2 = Database::search("SELECT * FROM `teacher_has_subject` WHERE `teacher_email`='".$teacherData["email"]."'");
+    $teacherHasSubjectResultset2 = Database::search(
+        "SELECT * FROM `teacher_has_subject` WHERE `teacher_email`=?",
+        "s",
+        [$teacherData["email"]]
+    );
 ?>
     <div class="text-center">
         <h5 class="modal-title mt-2 fs-3">Edit <?php echo ($teacherData["first_name"]); ?>'s Class and Subject</h5>

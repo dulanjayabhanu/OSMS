@@ -2,7 +2,11 @@
 require "connection.php";
 $docSrc = $_POST["docSrc"];
 
-$assignmentResultset = Database::search("SELECT * FROM `assignment` WHERE `name`='" . $docSrc . "'");
+$assignmentResultset = Database::search(
+    "SELECT * FROM `assignment` WHERE `name`=?",
+    "s",
+    [$docSrc]
+);
 $assignmentData = $assignmentResultset->fetch_assoc();
 
 $assignmentSrc = $assignmentData["name"];

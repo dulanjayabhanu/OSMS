@@ -31,10 +31,18 @@ if (isset($_SESSION["adminUser"]["email"])) {
                                     <h2 class="text-white" style="font-family: 'barlow-bold';">OSMS</h2>
                                 </div>
                                 <?php
-                                $adminResultset = Database::search("SELECT * FROM `admin` WHERE `email`='" . $_SESSION["adminUser"]["email"] . "'");
+                                $adminResultset = Database::search(
+                                    "SELECT * FROM `admin` WHERE `email`=?",
+                                    "s",
+                                    [$_SESSION["adminUser"]["email"]]
+                                );
                                 $adminRnumber = $adminResultset->num_rows;
                                 $adminData = $adminResultset->fetch_assoc();
-                                $profileResultset = Database::search("SELECT * FROM `admin_profile_image` WHERE `admin_email`='" . $_SESSION["adminUser"]["email"] . "'");
+                                $profileResultset = Database::search(
+                                    "SELECT * FROM `admin_profile_image` WHERE `admin_email`=?",
+                                    "s",
+                                    [$_SESSION["adminUser"]["email"]]
+                                );
                                 $profileData = $profileResultset->fetch_assoc();
                                 ?>
                                 <div class="col-12 p-1">
@@ -187,16 +195,32 @@ if (isset($_SESSION["adminUser"]["email"])) {
                                                         $numberOfPage = ceil($teacherRownumber / $resultsPerPage);
 
                                                         $pageResults = ($pageNo - 1) * $resultsPerPage;
-                                                        $selectedResultset = Database::search($query . " LIMIT " . $resultsPerPage . " OFFSET " . $pageResults);
+                                                        $selectedResultset = Database::search(
+                                                            $query . " LIMIT ? OFFSET ?",
+                                                            "s",
+                                                            [$resultsPerPage, $pageResults]
+                                                        );
                                                         $selectedRownumber = $selectedResultset->num_rows;
 
                                                         for ($x = 0; $x < $selectedRownumber; $x++) {
                                                             $selectedData = $selectedResultset->fetch_assoc();
-                                                            $teacherProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $selectedData["email"] . "'");
-                                                            $teacherClassResultset = Database::search("SELECT DISTINCT `grade`.`name` FROM `teacher_has_subject` INNER JOIN `grade` ON
-                                                            teacher_has_subject.grade_id=grade.id WHERE `teacher_has_subject`.`teacher_email`='" . $selectedData["email"] . "'");
-                                                            $teacherSubjectResultset = Database::search("SELECT DISTINCT `subject`.`name` FROM `teacher_has_subject` INNER JOIN `subject` ON
-                                                            teacher_has_subject.subject_id=subject.id WHERE `teacher_has_subject`.`teacher_email`='" . $selectedData["email"] . "'");
+                                                            $teacherProfileResultset = Database::search(
+                                                                "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                                                                "s",
+                                                                [$selectedData["email"]]
+                                                            );
+                                                            $teacherClassResultset = Database::search(
+                                                                "SELECT DISTINCT `grade`.`name` FROM `teacher_has_subject` INNER JOIN `grade` ON
+                                                            teacher_has_subject.grade_id=grade.id WHERE `teacher_has_subject`.`teacher_email`=?",
+                                                                "s",
+                                                                [$selectedData["email"]]
+                                                            );
+                                                            $teacherSubjectResultset = Database::search(
+                                                                "SELECT DISTINCT `subject`.`name` FROM `teacher_has_subject` INNER JOIN `subject` ON
+                                                            teacher_has_subject.subject_id=subject.id WHERE `teacher_has_subject`.`teacher_email`=?",
+                                                                "s",
+                                                                [$selectedData["email"]]
+                                                            );
                                                         ?>
                                                             <!-- Teacher card -->
                                                             <div class="col-6 col-lg-12 p-2">
@@ -592,7 +616,11 @@ if (isset($_SESSION["adminUser"]["email"])) {
                                                 <div class="row">
                                                     <div class="col-2 bg-white d-flex flex-row justify-content-center align-items-center">
                                                         <?php
-                                                        $teacherVerifyProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $teacherVerifyData["email"] . "'");
+                                                        $teacherVerifyProfileResultset = Database::search(
+                                                            "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                                                            "s",
+                                                            [$teacherVerifyData["email"]]
+                                                        );
                                                         $teacherVerifyProfileRownumber = $teacherVerifyProfileResultset->num_rows;
                                                         if ($teacherVerifyProfileRownumber > 0) {
                                                             $teacherVerifyProfileData = $teacherVerifyProfileResultset->fetch_assoc();

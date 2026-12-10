@@ -12,21 +12,29 @@ if (isset($_POST["searchText"]) && isset($_POST["searchBy"])) {
     $searchBy = $_POST["searchBy"];
 
     $query = "SELECT * FROM `teacher` WHERE `user_type`='2'";
+    $params = [];
     $isEmpty = true;
 
     if (!empty($searchText) && $searchBy == 0) {
-        $query .= " AND `first_name` LIKE '" . $searchText . "%' OR `last_name` LIKE '" . $searchText . "%'";
+        $query .= " AND `first_name` LIKE ? OR `last_name` LIKE ?";
+        $params = [$searchText."%", $searchText."%"];
         $isEmpty = false;
     } else if (empty($searchText) && $searchBy != 0) {
-        $query .= " AND `verify_status`='" . $searchBy . "'";
+        $query .= " AND `verify_status`=?";
+        $params = [$searchBy];
         $isEmpty = false;
     } else if (!empty($searchText) && $searchBy != 0) {
-        $query .= " AND `verify_status`='" . $searchBy . "' AND `first_name` LIKE '" . $searchText . "%' OR `last_name` LIKE '" . $searchText . "%'";
+        $query .= " AND `verify_status`=? AND `first_name` LIKE ? OR `last_name` LIKE ?";
+        $params = [$searchBy, $searchText."%", $searchText."%"];
         $isEmpty = false;
     }else if(empty($searchText) && $searchBy == 0){
         $query .= null;
     }
-    $officerResultset = Database::search($query);
+    $officerResultset = Database::search(
+        $query,
+        "s",
+        $params
+    );
     $officerRownumber = $officerResultset->num_rows;
 
     if ($officerRownumber == 0 | $isEmpty == true) {
@@ -40,16 +48,32 @@ if (isset($_POST["searchText"]) && isset($_POST["searchBy"])) {
         $numberOfPage = ceil($officerRownumber / $resultsPerPage);
 
         $pageResults = ($pageNo - 1) * $resultsPerPage;
-        $selectedResultset = Database::search($query . " LIMIT " . $resultsPerPage . " OFFSET " . $pageResults);
+        $selectedResultset = Database::search(
+            $query . " LIMIT ? OFFSET ?",
+            "s",
+            [$resultsPerPage, $pageResults]
+        );
         $selectedRownumber = $selectedResultset->num_rows;
 
         for ($x = 0; $x < $selectedRownumber; $x++) {
             $selectedData = $selectedResultset->fetch_assoc();
-            $officerProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $selectedData["email"] . "'");
-            $teacherClassResultset = Database::search("SELECT DISTINCT `grade`.`name` FROM `teacher_has_subject` INNER JOIN `grade` ON
-            teacher_has_subject.grade_id=grade.id WHERE `teacher_has_subject`.`teacher_email`='" . $selectedData["email"] . "'");
-            $teacherSubjectResultset = Database::search("SELECT DISTINCT `subject`.`name` FROM `teacher_has_subject` INNER JOIN `subject` ON
-            teacher_has_subject.subject_id=subject.id WHERE `teacher_has_subject`.`teacher_email`='" . $selectedData["email"] . "'");
+            $officerProfileResultset = Database::search(
+                "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                "s",
+                [$selectedData["email"]]
+            );
+            $teacherClassResultset = Database::search(
+                "SELECT DISTINCT `grade`.`name` FROM `teacher_has_subject` INNER JOIN `grade` ON
+            teacher_has_subject.grade_id=grade.id WHERE `teacher_has_subject`.`teacher_email`=?",
+                "s",
+                [$selectedData["email"]]
+            );
+            $teacherSubjectResultset = Database::search(
+                "SELECT DISTINCT `subject`.`name` FROM `teacher_has_subject` INNER JOIN `subject` ON
+            teacher_has_subject.subject_id=subject.id WHERE `teacher_has_subject`.`teacher_email`=?",
+                "s",
+                [$selectedData["email"]]
+            );
         ?>
             <!-- Teacher card -->
             <div class="col-6 col-lg-12 p-2">

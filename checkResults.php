@@ -33,7 +33,11 @@ if (isset($_SESSION["adminUser"])) {
                                 </div>
                                 <div class="col-12 p-1">
                                     <?php
-                                    $adminProfileResultset = Database::search("SELECT * FROM `admin_profile_image` WHERE `admin_email`='" . $admin["email"] . "'");
+                                    $adminProfileResultset = Database::search(
+                                        "SELECT * FROM `admin_profile_image` WHERE `admin_email`=?",
+                                        "s",
+                                        [$admin["email"]]
+                                    );
                                     $adminProfileRownumber = $adminProfileResultset->num_rows;
 
                                     if ($adminProfileRownumber > 0) {

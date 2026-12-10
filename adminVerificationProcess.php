@@ -11,13 +11,21 @@ use PHPMailer\PHPMailer\PHPMailer;
 if (isset($_POST["email"])) {
     $email = $_POST["email"];
     if (!empty($email)) {
-        $adminResultset = Database::search("SELECT * FROM `admin` WHERE `email`='" . $email . "'");
+        $adminResultset = Database::search(
+            "SELECT * FROM `admin` WHERE `email`=?",
+            "s",
+            [$email]
+        );
         $adminRownumber = $adminResultset->num_rows;
 
         if ($adminRownumber > 0) {
             $uniqCode = uniqid();
             $code = substr($uniqCode, 6, 6);
-            Database::insertUpdateDelete("UPDATE `admin` SET `verification_code`='" . $code . "' WHERE `email`='" . $email . "'");
+            Database::insertUpdateDelete(
+                "UPDATE `admin` SET `verification_code`=? WHERE `email`=?",
+                "s",
+                [$code, $email]
+            );
 
             $mail = new PHPMailer;
             $mail->IsSMTP();

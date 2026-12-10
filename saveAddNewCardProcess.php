@@ -6,17 +6,33 @@ if (isset($_GET["subject"]) && isset($_GET["grade"]) && isset($_GET["email"])) {
     $subjectId = $_GET["subject"];
     $gradeId = $_GET["grade"];
 
-    $teacherHasSubjectResultset = Database::search("SELECT * FROM `teacher_has_subject` WHERE `teacher_email`='" . $email . "' AND `subject_id`='" . $subjectId . "' AND `grade_id`='" . $gradeId . "'");
+    $teacherHasSubjectResultset = Database::search(
+        "SELECT * FROM `teacher_has_subject` WHERE `teacher_email`=? AND `subject_id`=? AND `grade_id`=?",
+        "s",
+        [$email, $subjectId, $gradeId]
+    );
     $teacherHasSunbjectRownumber = $teacherHasSubjectResultset->num_rows;
 
     if ($teacherHasSunbjectRownumber > 0) {
         echo ("This Grade and Subject already Assigned");
     } else {
-        Database::insertUpdateDelete("INSERT INTO `teacher_has_subject` (`teacher_email`,`subject_id`,`grade_id`) VALUES ('" . $email . "','" . $subjectId . "','" . $gradeId . "')");
+        Database::insertUpdateDelete(
+            "INSERT INTO `teacher_has_subject` (`teacher_email`,`subject_id`,`grade_id`) VALUES (?,?,?)",
+            "s",
+            [$email, $subjectId, $gradeId]
+        );
 
-        $subjectResultset = Database::search("SELECT * FROM `subject` WHERE `id`='".$subjectId."'");
+        $subjectResultset = Database::search(
+            "SELECT * FROM `subject` WHERE `id`=?",
+            "s",
+            [$subjectId]
+        );
         $subjectData = $subjectResultset->fetch_assoc();
-        $gradeResultset = Database::search("SELECT * FROM `grade` WHERE `id`='".$gradeId."'");
+        $gradeResultset = Database::search(
+            "SELECT * FROM `grade` WHERE `id`=?",
+            "s",
+            [$gradeId]
+        );
         $gradeData = $gradeResultset->fetch_assoc();
 ?>
         <div class="col-12 def-btn" style="background-color: #cdf1ff;">
@@ -25,7 +41,7 @@ if (isset($_GET["subject"]) && isset($_GET["grade"]) && isset($_GET["email"])) {
                     <span><?php echo($gradeData["name"]); ?> | <?php echo($subjectData["name"]); ?></span>
                 </div>
                 <div class="col-3">
-                    <button class="border-0 bg-transparent" onclick="removeClassAndSubjectCard('<?php echo($teacherHasSubjectData['email']); ?>');"><i class="bi bi-x-circle-fill fs-5 text-primary"></i></button>
+                    <button class="border-0 bg-transparent" onclick="removeClassAndSubjectCard('<?php echo($email); ?>');"><i class="bi bi-x-circle-fill fs-5 text-primary"></i></button>
                 </div>
             </div>
         </div>

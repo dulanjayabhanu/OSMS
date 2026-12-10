@@ -33,7 +33,11 @@ if (isset($_SESSION["teacher"])) {
                                 </div>
                                 <div class="col-12 p-1">
                                     <?php
-                                    $teacherProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $teacher["email"] . "'");
+                                    $teacherProfileResultset = Database::search(
+                                        "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                                        "s",
+                                        [$teacher["email"]]
+                                    );
                                     $teacherProfileRownumber = $teacherProfileResultset->num_rows;
 
                                     if ($teacherProfileRownumber > 0) {
@@ -53,7 +57,11 @@ if (isset($_SESSION["teacher"])) {
                                     ?>
                                 </div>
                                 <?php
-                                    $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `user_type`='1' AND `email`='".$teacher["email"]."'");
+                                    $teacherResultset = Database::search(
+                                        "SELECT * FROM `teacher` WHERE `user_type`='1' AND `email`=?",
+                                        "s",
+                                        [$teacher["email"]]
+                                    );
                                     $teacherData = $teacherResultset->fetch_assoc();
                                     ?>
                                 <div class="col-12 text-center pb-2">
@@ -195,7 +203,11 @@ if (isset($_SESSION["teacher"])) {
                                                 <div class="col-12 d-grid">
                                                     <select class="def-input bg-white" disabled>
                                                         <?php
-                                                        $genderResultset = Database::search("SELECT * FROM `gender` WHERE `id`='" . $teacherData["gender_id"] . "'");
+                                                        $genderResultset = Database::search(
+                                                            "SELECT * FROM `gender` WHERE `id`=?",
+                                                            "s",
+                                                            [$teacherData["gender_id"]]
+                                                        );
                                                         $genderData = $genderResultset->fetch_assoc();
                                                         ?>
                                                         <option class="text-primary"><?php echo ($genderData["name"]); ?></option>

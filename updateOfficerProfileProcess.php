@@ -27,13 +27,25 @@ if(isset($_SESSION["officer"])){
             $filename = "resources/images/profile_image/".$_SESSION["officer"]["first_name"]."_".uniqid().$newFileExtention;
             move_uploaded_file($image["tmp_name"], $filename);
 
-            $imageResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='".$_SESSION["officer"]["email"]."'");
+            $imageResultset = Database::search(
+                "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                "s",
+                [$_SESSION["officer"]["email"]]
+            );
             $imageRownumber = $imageResultset->num_rows;
 
             if($imageRownumber == 1){
-                Database::insertUpdateDelete("UPDATE `teacher_profile_image` SET `path`='".$filename."' WHERE `teacher_email`='".$_SESSION["officer"]["email"]."'");
+                Database::insertUpdateDelete(
+                    "UPDATE `teacher_profile_image` SET `path`=? WHERE `teacher_email`=?",
+                    "s",
+                    [$filename, $_SESSION["officer"]["email"]]
+                );
             }else{
-                Database::insertUpdateDelete("INSERT INTO `teacher_profile_image` (`path`,`teacher_email`) VALUES ('".$filename."','".$_SESSION["officer"]["email"]."')");
+                Database::insertUpdateDelete(
+                    "INSERT INTO `teacher_profile_image` (`path`,`teacher_email`) VALUES (?,?)",
+                    "s",
+                    [$filename, $_SESSION["officer"]["email"]]
+                );
             }
 
         }else{
@@ -41,7 +53,11 @@ if(isset($_SESSION["officer"])){
         }
     }
 
-    Database::insertUpdateDelete("UPDATE `teacher` SET `first_name`='".$fname."',`last_name`='".$lname."',`mobile`='".$mobile."' WHERE `email`='".$_SESSION["officer"]["email"]."'");
+    Database::insertUpdateDelete(
+        "UPDATE `teacher` SET `first_name`=?,`last_name`=?,`mobile`=? WHERE `email`=?",
+        "s",
+        [$fname, $lname, $mobile, $_SESSION["officer"]["email"]]
+    );
     echo("profile updated");
 }else{
     header("Location:academicOfficerDashboard.php");

@@ -11,13 +11,21 @@ if (empty($marks)) {
 } else if (intval($marks) > 100 | intval($marks) < 0) {
     echo ("Marks should be given in the range of 0-100");
 } else {
-    $answerSheetResultset = Database::search("SELECT * FROM `answer_sheet` WHERE `id`='" . $answerSheetId . "'");
+    $answerSheetResultset = Database::search(
+        "SELECT * FROM `answer_sheet` WHERE `id`=?",
+        "s",
+        [$answerSheetId]
+    );
     $answerSheetRownumber = $answerSheetResultset->num_rows;
 
     if ($answerSheetRownumber > 0) {
         $answerSheetData = $answerSheetResultset->fetch_assoc();
 
-        Database::insertUpdateDelete("UPDATE `answer_sheet` SET `marks`='" . $marks . "' WHERE `id`='" . $answerSheetId . "'");
+        Database::insertUpdateDelete(
+            "UPDATE `answer_sheet` SET `marks`=? WHERE `id`=?",
+            "s",
+            [$marks, $answerSheetId]
+        );
         echo ("Marks Added");
     } else {
         echo ("Something Went Wrong");

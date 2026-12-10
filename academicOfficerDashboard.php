@@ -33,7 +33,11 @@ if (isset($_SESSION["officer"])) {
                                 </div>
                                 <div class="col-12 p-1">
                                     <?php
-                                    $officerProfileResultset = Database::search("SELECT * FROM `teacher_profile_image` WHERE `teacher_email`='" . $officer["email"] . "'");
+                                    $officerProfileResultset = Database::search(
+                                        "SELECT * FROM `teacher_profile_image` WHERE `teacher_email`=?",
+                                        "s",
+                                        [$officer["email"]]
+                                    );
                                     $officerProfileRownumber = $officerProfileResultset->num_rows;
 
                                     if ($officerProfileRownumber > 0) {
@@ -194,15 +198,23 @@ if (isset($_SESSION["officer"])) {
                                                         $numberOfPage = ceil($selectedRownumber / $resultsPerPage);
 
                                                         $pageResults = ($pageNo - 1) * $resultsPerPage;
-                                                        $selectedResultset = Database::search($query . " LIMIT " . $resultsPerPage . " OFFSET " . $pageResults);
+                                                        $selectedResultset = Database::search(
+                                                            $query . " LIMIT ? OFFSET ?",
+                                                            "s",
+                                                            [$resultsPerPage, $pageResults]
+                                                        );
                                                         $selectedRownumber = $selectedResultset->num_rows;
 
                                                         for ($x = 0; $x < $selectedRownumber; $x++) {
                                                             $selectedData = $selectedResultset->fetch_assoc();
 
-                                                            $assignmentResultset = Database::search("SELECT * FROM `assignment` INNER JOIN `classroom` ON
+                                                            $assignmentResultset = Database::search(
+                                                                "SELECT * FROM `assignment` INNER JOIN `classroom` ON
                                                             assignment.classroom_id=classroom.id INNER JOIN `teacher` ON
-                                                            classroom.teacher_email=teacher.email WHERE `assignment`.`id`='" . $selectedData["assignment_id"] . "'");
+                                                            classroom.teacher_email=teacher.email WHERE `assignment`.`id`=?",
+                                                                "s",
+                                                                [$selectedData["assignment_id"]]
+                                                            );
                                                             $assignmentData = $assignmentResultset->fetch_assoc();
 
                                                             $assignmentSrc = $assignmentData["name"];
@@ -542,7 +554,11 @@ if (isset($_SESSION["officer"])) {
                                                 <div class="row">
                                                     <div class="col-2 bg-white d-flex flex-row justify-content-center align-items-center">
                                                         <?php
-                                                        $studentVerifyProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $studentVerifyData["email"] . "'");
+                                                        $studentVerifyProfileResultset = Database::search(
+                                                            "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                                                            "s",
+                                                            [$studentVerifyData["email"]]
+                                                        );
                                                         $studentVerifyProfileRownumber = $studentVerifyProfileResultset->num_rows;
                                                         if ($studentVerifyProfileRownumber > 0) {
                                                             $studentVerifyProfileData = $studentVerifyProfileResultset->fetch_assoc();

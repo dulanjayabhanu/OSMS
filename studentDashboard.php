@@ -35,7 +35,11 @@ if (isset($_SESSION["student"])) {
                                     </div>
                                     <div class="col-12 p-1">
                                         <?php
-                                        $studentProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $student["email"] . "'");
+                                        $studentProfileResultset = Database::search(
+                                            "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                                            "s",
+                                            [$student["email"]]
+                                        );
                                         $studentProfileRownumber = $studentProfileResultset->num_rows;
 
                                         if ($studentProfileRownumber > 0) {
@@ -131,9 +135,17 @@ if (isset($_SESSION["student"])) {
                                                         <?php
                                                                                                                                                                                                                                                                 } ?></span>
                                                         <?php
-                                                        $studentClassResultset = Database::search("SELECT * FROM `classroom` WHERE `student_email`='" . $student["email"] . "'");
+                                                        $studentClassResultset = Database::search(
+                                                            "SELECT * FROM `classroom` WHERE `student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $studentClassData = $studentClassResultset->fetch_assoc();
-                                                        $studentGradeResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $studentClassData["grade_id"] . "'");
+                                                        $studentGradeResultset = Database::search(
+                                                            "SELECT * FROM `grade` WHERE `id`=?",
+                                                            "s",
+                                                            [$studentClassData["grade_id"]]
+                                                        );
                                                         $studentGradeData = $studentGradeResultset->fetch_assoc();
                                                         ?>
                                                         <p class="card-text fs-2 text-primary" style="font-family: 'quicksand-bold';" id="all-student"><?php echo ($studentGradeData["name"]); ?></p>
@@ -162,8 +174,12 @@ if (isset($_SESSION["student"])) {
                                                 <div class="col-12 p-2">
                                                     <div class="row pt-5 ps-5 pe-5 pb-4" id="student-card-loader1">
                                                         <?php
-                                                        $subjectResultset = Database::search("SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
-                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`='" . $student["email"] . "'");
+                                                        $subjectResultset = Database::search(
+                                                            "SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
+                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $subjectRownumber = $subjectResultset->num_rows;
 
                                                         if ($subjectRownumber < 1) {
@@ -179,7 +195,11 @@ if (isset($_SESSION["student"])) {
                                                         } else {
                                                             for ($x = 0; $x < $subjectRownumber; $x++) {
                                                                 $subjectData = $subjectResultset->fetch_assoc();
-                                                                $subjectNameResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $subjectData["subject_id"] . "'");
+                                                                $subjectNameResultset = Database::search(
+                                                                    "SELECT * FROM `subject` WHERE `id`=?",
+                                                                    "s",
+                                                                    [$subjectData["subject_id"]]
+                                                                );
                                                                 $subjectNameData = $subjectNameResultset->fetch_assoc();
                                                             ?>
                                                                 <!-- Subject card -->
@@ -191,7 +211,11 @@ if (isset($_SESSION["student"])) {
                                                                                     <div class="col-12 pt-2 pe-2 pb-2 text-start text-md-center text-lg-start">
                                                                                         <h2 class="text-capitalize" style="font-family: 'quicksand-bold';color: #353535;"><?php echo ($subjectNameData["name"]); ?></h2>
                                                                                         <?php
-                                                                                        $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `email`='" . $subjectData["teacher_email"] . "'");
+                                                                                        $teacherResultset = Database::search(
+                                                                                            "SELECT * FROM `teacher` WHERE `email`=?",
+                                                                                            "s",
+                                                                                            [$subjectData["teacher_email"]]
+                                                                                        );
                                                                                         $teacherData = $teacherResultset->fetch_assoc();
                                                                                         ?>
                                                                                         <h6>Teacher : <span class="text-primary"><?php echo ($teacherData["first_name"] . " " . $teacherData["last_name"]); ?></span></h6>
@@ -431,7 +455,11 @@ if (isset($_SESSION["student"])) {
                                     <div class="col-12 p-1">
                                         <div class="col-12 d-flex flex-row justify-content-center align-items-center p-1">
                                             <?php
-                                            $studentProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $student["email"] . "'");
+                                            $studentProfileResultset = Database::search(
+                                                "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                                                "s",
+                                                [$student["email"]]
+                                            );
                                             $studentProfileRownumber = $studentProfileResultset->num_rows;
 
                                             if ($studentProfileRownumber > 0) {
@@ -536,9 +564,17 @@ if (isset($_SESSION["student"])) {
                                                         <?php
                                                                                                                                                                                                                                                                 } ?></span>
                                                         <?php
-                                                        $studentClassResultset = Database::search("SELECT * FROM `classroom` WHERE `student_email`='" . $student["email"] . "'");
+                                                        $studentClassResultset = Database::search(
+                                                            "SELECT * FROM `classroom` WHERE `student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $studentClassData = $studentClassResultset->fetch_assoc();
-                                                        $studentGradeResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $studentClassData["grade_id"] . "'");
+                                                        $studentGradeResultset = Database::search(
+                                                            "SELECT * FROM `grade` WHERE `id`=?",
+                                                            "s",
+                                                            [$studentClassData["grade_id"]]
+                                                        );
                                                         $studentGradeData = $studentGradeResultset->fetch_assoc();
                                                         ?>
                                                         <p class="card-text fs-2 text-primary" style="font-family: 'quicksand-bold';" id="all-student"><?php echo ($studentGradeData["name"]); ?></p>
@@ -567,8 +603,12 @@ if (isset($_SESSION["student"])) {
                                                 <div class="col-12 p-2">
                                                     <div class="row pt-5 ps-5 pe-5 pb-4" id="student-card-loader1">
                                                         <?php
-                                                        $subjectResultset = Database::search("SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
-                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`='" . $student["email"] . "'");
+                                                        $subjectResultset = Database::search(
+                                                            "SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
+                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $subjectRownumber = $subjectResultset->num_rows;
 
                                                         if ($subjectRownumber < 1) {
@@ -584,7 +624,11 @@ if (isset($_SESSION["student"])) {
                                                         } else {
                                                             for ($x = 0; $x < $subjectRownumber; $x++) {
                                                                 $subjectData = $subjectResultset->fetch_assoc();
-                                                                $subjectNameResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $subjectData["subject_id"] . "'");
+                                                                $subjectNameResultset = Database::search(
+                                                                    "SELECT * FROM `subject` WHERE `id`=?",
+                                                                    "s",
+                                                                    [$subjectData["subject_id"]]
+                                                                );
                                                                 $subjectNameData = $subjectNameResultset->fetch_assoc();
                                                             ?>
                                                                 <!-- Subject card -->
@@ -596,7 +640,11 @@ if (isset($_SESSION["student"])) {
                                                                                     <div class="col-12 pt-2 pe-2 pb-2 text-start text-md-center text-lg-start">
                                                                                         <h2 class="text-capitalize" style="font-family: 'quicksand-bold';color: #353535;"><?php echo ($subjectNameData["name"]); ?></h2>
                                                                                         <?php
-                                                                                        $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `email`='" . $subjectData["teacher_email"] . "'");
+                                                                                        $teacherResultset = Database::search(
+                                                                                            "SELECT * FROM `teacher` WHERE `email`=?",
+                                                                                            "s",
+                                                                                            [$subjectData["teacher_email"]]
+                                                                                        );
                                                                                         $teacherData = $teacherResultset->fetch_assoc();
                                                                                         ?>
                                                                                         <h6>Teacher : <span class="text-primary"><?php echo ($teacherData["first_name"] . " " . $teacherData["last_name"]); ?></span></h6>
@@ -874,7 +922,11 @@ if (isset($_SESSION["student"])) {
                                     <div class="col-12 p-1">
                                         <div class="col-12 d-flex flex-row justify-content-center align-items-center p-1">
                                             <?php
-                                            $studentProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $student["email"] . "'");
+                                            $studentProfileResultset = Database::search(
+                                                "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                                                "s",
+                                                [$student["email"]]
+                                            );
                                             $studentProfileRownumber = $studentProfileResultset->num_rows;
 
                                             if ($studentProfileRownumber > 0) {
@@ -979,9 +1031,17 @@ if (isset($_SESSION["student"])) {
                                                         <?php
                                                                                                                                                                                                                                                                 } ?></span>
                                                         <?php
-                                                        $studentClassResultset = Database::search("SELECT * FROM `classroom` WHERE `student_email`='" . $student["email"] . "'");
+                                                        $studentClassResultset = Database::search(
+                                                            "SELECT * FROM `classroom` WHERE `student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $studentClassData = $studentClassResultset->fetch_assoc();
-                                                        $studentGradeResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $studentClassData["grade_id"] . "'");
+                                                        $studentGradeResultset = Database::search(
+                                                            "SELECT * FROM `grade` WHERE `id`=?",
+                                                            "s",
+                                                            [$studentClassData["grade_id"]]
+                                                        );
                                                         $studentGradeData = $studentGradeResultset->fetch_assoc();
                                                         ?>
                                                         <p class="card-text fs-2 text-primary" style="font-family: 'quicksand-bold';" id="all-student"><?php echo ($studentGradeData["name"]); ?></p>
@@ -1010,8 +1070,12 @@ if (isset($_SESSION["student"])) {
                                                 <div class="col-12 p-2">
                                                     <div class="row pt-5 ps-5 pe-5 pb-4" id="student-card-loader1">
                                                         <?php
-                                                        $subjectResultset = Database::search("SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
-                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`='" . $student["email"] . "'");
+                                                        $subjectResultset = Database::search(
+                                                            "SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
+                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $subjectRownumber = $subjectResultset->num_rows;
 
                                                         if ($subjectRownumber < 1) {
@@ -1027,7 +1091,11 @@ if (isset($_SESSION["student"])) {
                                                         } else {
                                                             for ($x = 0; $x < $subjectRownumber; $x++) {
                                                                 $subjectData = $subjectResultset->fetch_assoc();
-                                                                $subjectNameResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $subjectData["subject_id"] . "'");
+                                                                $subjectNameResultset = Database::search(
+                                                                    "SELECT * FROM `subject` WHERE `id`=?",
+                                                                    "s",
+                                                                    [$subjectData["subject_id"]]
+                                                                );
                                                                 $subjectNameData = $subjectNameResultset->fetch_assoc();
                                                             ?>
                                                                 <!-- Subject card -->
@@ -1039,7 +1107,11 @@ if (isset($_SESSION["student"])) {
                                                                                     <div class="col-12 pt-2 pe-2 pb-2 text-start text-md-center text-lg-start">
                                                                                         <h2 class="text-capitalize" style="font-family: 'quicksand-bold';color: #353535;"><?php echo ($subjectNameData["name"]); ?></h2>
                                                                                         <?php
-                                                                                        $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `email`='" . $subjectData["teacher_email"] . "'");
+                                                                                        $teacherResultset = Database::search(
+                                                                                            "SELECT * FROM `teacher` WHERE `email`=?",
+                                                                                            "s",
+                                                                                            [$subjectData["teacher_email"]]
+                                                                                        );
                                                                                         $teacherData = $teacherResultset->fetch_assoc();
                                                                                         ?>
                                                                                         <h6>Teacher : <span class="text-primary"><?php echo ($teacherData["first_name"] . " " . $teacherData["last_name"]); ?></span></h6>
@@ -1234,7 +1306,11 @@ if (isset($_SESSION["student"])) {
                                     <div class="col-12 p-1">
                                         <div class="col-12 d-flex flex-row justify-content-center align-items-center p-1">
                                             <?php
-                                            $studentProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $student["email"] . "'");
+                                            $studentProfileResultset = Database::search(
+                                                "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                                                "s",
+                                                [$student["email"]]
+                                            );
                                             $studentProfileRownumber = $studentProfileResultset->num_rows;
 
                                             if ($studentProfileRownumber > 0) {
@@ -1320,7 +1396,11 @@ if (isset($_SESSION["student"])) {
                                             <div class="row g-0">
                                                 <div class="col-12 col-lg-2">
                                                     <?php
-                                                    $studentProfileResultset = Database::search("SELECT * FROM `student_profile_image` WHERE `student_email`='" . $student["email"] . "'");
+                                                    $studentProfileResultset = Database::search(
+                                                        "SELECT * FROM `student_profile_image` WHERE `student_email`=?",
+                                                        "s",
+                                                        [$student["email"]]
+                                                    );
                                                     $studentProfileRownumber = $studentProfileResultset->num_rows;
 
                                                     if ($studentProfileRownumber > 0) {
@@ -1347,9 +1427,17 @@ if (isset($_SESSION["student"])) {
                                                         <?php
                                                                                                                                                                                                                                                                 } ?></span>
                                                         <?php
-                                                        $studentClassResultset = Database::search("SELECT * FROM `classroom` WHERE `student_email`='" . $student["email"] . "'");
+                                                        $studentClassResultset = Database::search(
+                                                            "SELECT * FROM `classroom` WHERE `student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $studentClassData = $studentClassResultset->fetch_assoc();
-                                                        $studentGradeResultset = Database::search("SELECT * FROM `grade` WHERE `id`='" . $studentClassData["grade_id"] . "'");
+                                                        $studentGradeResultset = Database::search(
+                                                            "SELECT * FROM `grade` WHERE `id`=?",
+                                                            "s",
+                                                            [$studentClassData["grade_id"]]
+                                                        );
                                                         $studentGradeData = $studentGradeResultset->fetch_assoc();
                                                         ?>
                                                         <p class="card-text fs-2 text-primary" style="font-family: 'quicksand-bold';" id="all-student"><?php echo ($studentGradeData["name"]); ?></p>
@@ -1378,8 +1466,12 @@ if (isset($_SESSION["student"])) {
                                                 <div class="col-12 p-2">
                                                     <div class="row pt-5 ps-5 pe-5 pb-4" id="student-card-loader1">
                                                         <?php
-                                                        $subjectResultset = Database::search("SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
-                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`='" . $student["email"] . "'");
+                                                        $subjectResultset = Database::search(
+                                                            "SELECT * FROM `student_has_subject` INNER JOIN `classroom` ON
+                                                    student_has_subject.student_email=classroom.student_email WHERE `student_has_subject`.`student_email`=?",
+                                                            "s",
+                                                            [$student["email"]]
+                                                        );
                                                         $subjectRownumber = $subjectResultset->num_rows;
 
                                                         if ($subjectRownumber < 1) {
@@ -1395,7 +1487,11 @@ if (isset($_SESSION["student"])) {
                                                         } else {
                                                             for ($x = 0; $x < $subjectRownumber; $x++) {
                                                                 $subjectData = $subjectResultset->fetch_assoc();
-                                                                $subjectNameResultset = Database::search("SELECT * FROM `subject` WHERE `id`='" . $subjectData["subject_id"] . "'");
+                                                                $subjectNameResultset = Database::search(
+                                                                    "SELECT * FROM `subject` WHERE `id`=?",
+                                                                    "s",
+                                                                    [$subjectData["subject_id"]]
+                                                                );
                                                                 $subjectNameData = $subjectNameResultset->fetch_assoc();
                                                             ?>
                                                                 <!-- Subject card -->
@@ -1407,7 +1503,11 @@ if (isset($_SESSION["student"])) {
                                                                                     <div class="col-12 pt-2 pe-2 pb-2 text-start text-md-center text-lg-start">
                                                                                         <h2 class="text-capitalize" style="font-family: 'quicksand-bold';color: #353535;"><?php echo ($subjectNameData["name"]); ?></h2>
                                                                                         <?php
-                                                                                        $teacherResultset = Database::search("SELECT * FROM `teacher` WHERE `email`='" . $subjectData["teacher_email"] . "'");
+                                                                                        $teacherResultset = Database::search(
+                                                                                            "SELECT * FROM `teacher` WHERE `email`=?",
+                                                                                            "s",
+                                                                                            [$subjectData["teacher_email"]]
+                                                                                        );
                                                                                         $teacherData = $teacherResultset->fetch_assoc();
                                                                                         ?>
                                                                                         <h6>Teacher : <span class="text-primary"><?php echo ($teacherData["first_name"] . " " . $teacherData["last_name"]); ?></span></h6>

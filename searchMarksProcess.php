@@ -9,22 +9,33 @@ $query = "SELECT * FROM `answer_sheet` INNER JOIN `assignment` ON
 answer_sheet.assignment_id=assignment.id INNER JOIN `classroom` ON
 assignment.classroom_id=classroom.id INNER JOIN `student` ON
 classroom.student_email=student.email";
+$params = [];
 
 if (!empty($name) & $grade == 0 & $id == 0) {
-    $query .= " WHERE `assignment`.`name` LIKE '%" . $name . "%'";
+    $query .= " WHERE `assignment`.`name` LIKE ?";
+    $params = ["%".$name."%"];
 } else if (empty($name) & $grade != 0 & $id == 0) {
-    $query .= " WHERE `classroom`.`grade_id`='" . $grade . "'";
+    $query .= " WHERE `classroom`.`grade_id`=?";
+    $params = [$grade];
 } else if (!empty($name) & $grade != 0 & $id == 0) {
-    $query .= " WHERE `assignment`.`name` LIKE '%" . $name . "%' AND `classroom`.`grade_id`='" . $grade . "'";
+    $query .= " WHERE `assignment`.`name` LIKE ? AND `classroom`.`grade_id`=?";
+    $params = ["%".$name."%", $grade];
 } else if (!empty($name) & $grade == 0 & $id != 0) {
-    $query .= " WHERE `assignment`.`name` LIKE '%" . $name . "%' AND `assignment_id`='" . $id . "'";
+    $query .= " WHERE `assignment`.`name` LIKE ? AND `assignment_id`=?";
+    $params = ["%".$name."%", $id];
 } else if (empty($name) & $grade != 0 & $id != 0) {
-    $query .= " WHERE `assignment_id`='" . $id . "' AND `classroom`.`grade_id`='" . $grade . "'";
+    $query .= " WHERE `assignment_id`=? AND `classroom`.`grade_id`=?";
+    $params = [$id, $grade];
 } else if (empty($name) & $grade == 0 & $id != 0) {
-    $query .= " WHERE `assignment_id`='" . $id . "'";
+    $query .= " WHERE `assignment_id`=?";
+    $params = [$id];
 }
 
-$answerResultset = Database::search($query);
+$answerResultset = Database::search(
+    $query,
+    "s",
+    $params
+);
 $answerRownumber = $answerResultset->num_rows;
 
 if ($answerRownumber > 0) {
