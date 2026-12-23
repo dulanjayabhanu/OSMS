@@ -1,4 +1,5 @@
 <?php
+require_once "auth.php";
 require "connection.php";
 
 if (isset($_GET["subject"]) && isset($_GET["grade"]) && isset($_GET["email"])) {

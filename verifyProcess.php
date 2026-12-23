@@ -1,6 +1,6 @@
 <?php
+require_once "auth.php";
 
-session_start();
 require "connection.php";
 
 if (isset($_GET["vcode"])) {

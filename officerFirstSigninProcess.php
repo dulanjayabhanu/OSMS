@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "auth.php";
 require "connection.php";
 
 $username = $_POST["username"] ?? "";
