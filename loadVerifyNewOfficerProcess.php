@@ -1,4 +1,5 @@
 <?php
+require_once "auth.php";
 require "connection.php";
 
 $officerVerifyResultset = Database::search("SELECT * FROM `teacher` INNER JOIN `unique_code` ON

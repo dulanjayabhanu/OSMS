@@ -149,6 +149,10 @@ All database queries are executed through `Database::query()` in `connection.php
 
 SQL injection hardening in the sign-in processes was reported and fixed by Peter Wilfahrt ([@p-w](https://github.com/p-w)).
 
+Every `*Process.php` endpoint loads `auth.php`, which enforces a default-deny access policy. Each endpoint must be listed in `$endpointPolicy` as either public or restricted to specific roles (`adminUser`, `officer`, `teacher`, `student`). Requests without a session receive a 401 response, requests from a role that is not allowed receive a 403 response, and endpoints that are not listed are rejected.
+
+Missing authentication and authorization on the process endpoints was reported by Bruno Coelho Moraes ([@BrunoCoelho-dev](https://github.com/BrunoCoelho-dev)).
+
 If you discover a security issue, please report it privately to the contact address below instead of opening a public issue.
 
 ## Known Limitations
@@ -159,6 +163,8 @@ This is a legacy project and some areas are still being modernised:
 - The remember-me feature stores only the username. A token-based approach is planned.
 - Sign-in pages still contain leftover code that reads the old password cookie, which is planned for cleanup.
 - All source files are in the project root, and the code does not follow a framework or standard directory layout.
+- Access control is role-based. Per-record ownership checks (for example, preventing a user from acting on another user's record) are not enforced everywhere yet.
+- Some state-changing endpoints still accept GET requests and should be moved to POST.
 
 ## Contributing
 
@@ -166,8 +172,9 @@ Contributions are welcome.
 
 1. Fork the repository.
 2. Create a feature branch (`git checkout -b feature/your-feature`).
-3. Commit your changes using [Conventional Commits](https://www.conventionalcommits.org/) (for example, `fix(security): ...`).
-4. Push the branch and open a pull request.
+3. When adding a `*Process.php` endpoint, add `require_once "auth.php";` at the top of the file and register the endpoint in `$endpointPolicy` in `auth.php`. Unregistered endpoints are denied by default.
+4. Commit your changes using [Conventional Commits](https://www.conventionalcommits.org/) (for example, `fix(security): ...`).
+5. Push the branch and open a pull request.
 
 ## License
 

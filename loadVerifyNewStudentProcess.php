@@ -1,4 +1,5 @@
 <?php
+require_once "auth.php";
 require "connection.php";
 
 $studentVerifyResultset = Database::search("SELECT * FROM `student` INNER JOIN `student_unique_code` ON
